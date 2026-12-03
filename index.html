@@ -66,8 +66,7 @@
             
             <div class="btn-group">
                 <!-- Hire Me Now buttonis 'onclick' fayyadama akka Smooth ta'uuf -->
-                <a onclick="navigateTo('contact')" class="btn-modern btn-green">Hire Me Now</a>
-                
+<a onclick="navigateTo('hireMeBox')" class="btn-modern btn-green">Hire Me Now</a>             
                 <!-- Button CV Haaraa Sirraa'e -->
                 <a href="my_cv.html" target="_blank" class="btn-modern btn-gold">
                     <i class="fas fa-file-pdf"></i> View & Download CV
@@ -155,6 +154,88 @@
         <h2 class="section-title reveal">Get In <span>Touch</span></h2>
         <div class="contact-container reveal">
             <p>I am currently available for freelance projects, remote engineering roles, and collaborative tech partnerships. Let's engineer the future together!</p>
+           <!-- 💼 HIRE ME / PROJECT INQUIRY BOX (DIRECTLY VISIBLE) -->
+<div class="hire-inline-box" id="hireMeBox">
+    <div class="hire-eyebrow">LET'S WORK TOGETHER</div>
+    <h3 class="hire-heading">
+        Let's Build Something <span>Amazing.</span>
+    </h3>
+    <p class="hire-subtitle">
+        Have a project in mind? Fill the form and send it to me on Telegram or by email.
+    </p>
+
+    <form id="hireInquiryForm" novalidate>
+        <div class="hire-form-grid">
+            <div class="hire-field">
+                <label for="hire_name">Your Name</label>
+                <input type="text" id="hire_name" placeholder="John Doe" required>
+            </div>
+
+            <div class="hire-field">
+                <label for="hire_email">Email Address</label>
+                <input type="email" id="hire_email" placeholder="john@example.com" required>
+            </div>
+
+            <div class="hire-field">
+                <label for="hire_type">Project Type</label>
+                <div class="hire-select-wrap">
+                    <select id="hire_type" required>
+                        <option value="" disabled selected>Select Project</option>
+                        <option value="Full-Stack Web App">Full-Stack Web App</option>
+                        <option value="E-Commerce / Food Delivery">E-Commerce / Food Delivery</option>
+                        <option value="Android Mobile App">Android Mobile App</option>
+                        <option value="Desktop Java App">Desktop Java App</option>
+                        <option value="Python / Telegram Bot">Python / Telegram Bot</option>
+                        <option value="AI Integration / Chrome Extension">AI Integration / Chrome Extension</option>
+                        <option value="UI/UX Design">UI/UX Design</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="hire-field">
+                <label for="hire_budget">Project Budget</label>
+                <div class="hire-select-wrap">
+                    <select id="hire_budget" required>
+                        <option value="" disabled selected>Select Budget</option>
+                        <option value="Less than $100">Less than $100</option>
+                        <option value="$100 - $300">$100 - $300</option>
+                        <option value="$300 - $500">$300 - $500</option>
+                        <option value="$500 - $1,000">$500 - $1,000</option>
+                        <option value="$1,000+">$1,000+</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <div class="hire-field hire-field-full">
+            <label for="hire_details">Project Details</label>
+            <textarea id="hire_details" rows="4" placeholder="Tell me about your project..." required></textarea>
+        </div>
+
+        <!-- Inline Validation / Confirmation Banner -->
+        <div id="hireFormStatus" class="hire-status-msg" role="alert" aria-live="polite"></div>
+
+        <div class="hire-btn-row">
+            <button type="button" id="btnSendTelegram" class="hire-btn hire-btn-telegram" onclick="sendViaTelegram()">
+                <i class="fab fa-telegram"></i>
+                <span>Send via Telegram</span>
+                <i class="fas fa-paper-plane"></i>
+            </button>
+
+            <button type="button" id="btnSendEmail" class="hire-btn hire-btn-email" onclick="sendViaEmail()">
+                <i class="fas fa-envelope"></i>
+                <span>Send via Email</span>
+                <i class="fas fa-paper-plane"></i>
+            </button>
+        </div>
+    </form>
+
+    <div class="hire-modal-footer">
+        <span class="hire-pulse-dot"></span>
+        <span>Available for freelance projects</span>
+    </div>
+</div>
             <div class="social-icons-contact">
                 <a href="https://github.com/birru2217" target="_blank" title="GitHub" class="spin-icon contact-github"><i class="fab fa-github"></i></a>
                 <!-- HAARAA: LinkedIn -->
