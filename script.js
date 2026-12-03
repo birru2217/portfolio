@@ -692,3 +692,153 @@ function toggleCardDetails(button) {
         card.classList.toggle('expanded');
     }
 }
+// --- 9. HIRE ME / PROJECT INQUIRY FORM (TELEGRAM & EMAIL) ---
+const HIRE_CONFIG = {
+    telegramUsername: "Brex2217", // Maqaa Telegram (@ malee)
+    email: "tadesebiruk515@gmail.com"
+};
+
+function clearHireStatus() {
+    const statusBox = document.getElementById('hireFormStatus');
+    if (statusBox) {
+        statusBox.className = 'hire-status-msg';
+        statusBox.textContent = '';
+    }
+    document.querySelectorAll('#hireInquiryForm .hire-field-error').forEach(el => {
+        el.classList.remove('hire-field-error');
+    });
+}
+
+function showHireStatus(message, type) {
+    const statusBox = document.getElementById('hireFormStatus');
+    const hireBox = document.getElementById('hireMeBox');
+    if (!statusBox) return;
+
+    statusBox.textContent = message;
+    statusBox.className = `hire-status-msg ${type}`;
+
+    if (type === 'error' && hireBox) {
+        hireBox.classList.remove('hire-shake');
+        void hireBox.offsetWidth; // Shake animation irra deebi'ee akka hojjetuuf
+        hireBox.classList.add('hire-shake');
+    }
+}
+
+function getValidatedHireData() {
+    clearHireStatus();
+
+    const nameEl = document.getElementById('hire_name');
+    const emailEl = document.getElementById('hire_email');
+    const typeEl = document.getElementById('hire_type');
+    const budgetEl = document.getElementById('hire_budget');
+    const detailsEl = document.getElementById('hire_details');
+
+    const fields = [nameEl, emailEl, typeEl, budgetEl, detailsEl];
+    let hasEmpty = false;
+
+    fields.forEach(el => {
+        if (!el || !el.value.trim()) {
+            if (el) el.classList.add('hire-field-error');
+            hasEmpty = true;
+        }
+    });
+
+    if (hasEmpty) {
+        showHireStatus("⚠️ Please fill in all required fields before sending.", "error");
+        return null;
+    }
+
+    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailPattern.test(emailEl.value.trim())) {
+        emailEl.classList.add('hire-field-error');
+        showHireStatus("⚠️ Please enter a valid email address.", "error");
+        return null;
+    }
+
+    return {
+        name: nameEl.value.trim(),
+        email: emailEl.value.trim(),
+        projectType: typeEl.value,
+        budget: budgetEl.value,
+        details: detailsEl.value.trim()
+    };
+}
+
+function sendViaTelegram() {
+    const data = getValidatedHireData();
+    if (!data) return;
+
+    const message =
+        `Hello Biruk! I would like to discuss a project with you.\n\n` +
+        `👤 Name: ${data.name}\n` +
+        `📧 Email: ${data.email}\n` +
+        `💼 Project Type: ${data.projectType}\n` +
+        `💰 Budget: ${data.budget}\n\n` +
+        `📝 Project Details:\n${data.details}`;
+
+    const tgUrl = `https://t.me/${HIRE_CONFIG.telegramUsername}?text=${encodeURIComponent(message)}`;
+    window.open(tgUrl, '_blank', 'noopener,noreferrer');
+}
+
+async function sendViaEmail() {
+    const data = getValidatedHireData();
+    if (!data) return;
+
+    // Yoo kallattiin file:// irraa baname akeekkachiisa ifaa agarsiisi
+    if (window.location.protocol === "file:") {
+        showHireStatus("⚠️ Open this page with VS Code Live Server (http://) or a live website—email sending does not work from file://.", "error");
+        return;
+    }
+
+    const emailBtn = document.getElementById('btnSendEmail');
+    const tgBtn = document.getElementById('btnSendTelegram');
+    const originalBtnHtml = emailBtn.innerHTML;
+
+    emailBtn.disabled = true;
+    tgBtn.disabled = true;
+    emailBtn.innerHTML = `<i class="fas fa-spinner fa-spin"></i> <span>Sending...</span>`;
+
+    try {
+        const response = await fetch(`https://formsubmit.co/ajax/${HIRE_CONFIG.email}`, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "Accept": "application/json"
+            },
+            body: JSON.stringify({
+                _subject: `New Project Inquiry from ${data.name} (${data.projectType})`,
+                _replyto: data.email,
+                _captcha: "false",
+                name: data.name,
+                email: data.email,
+                project_type: data.projectType,
+                budget: data.budget,
+                message: data.details
+            })
+        });
+
+        const rawText = await response.text();
+        let result = {};
+        try {
+            result = JSON.parse(rawText);
+        } catch (parseErr) {
+            throw new Error("Server returned an invalid response.");
+        }
+
+        if (response.ok && (result.success === "true" || result.success === true)) {
+            showHireStatus("✅ Inquiry sent successfully! I will get back to you shortly.", "success");
+            document.getElementById('hireInquiryForm').reset();
+        } else if (result.message && result.message.toLowerCase().includes("activat")) {
+            showHireStatus(`📩 Activation needed! Open ${HIRE_CONFIG.email} (check Inbox & Spam) and click "Activate Form".`, "error");
+        } else {
+            throw new Error(result.message || "Submission failed");
+        }
+    } catch (error) {
+        console.error("Email send error:", error);
+        showHireStatus(`❌ ${error.message || "Could not send email right now. Please try Telegram or email directly."}`, "error");
+    } finally {
+        emailBtn.disabled = false;
+        tgBtn.disabled = false;
+        emailBtn.innerHTML = originalBtnHtml;
+    }
+}
