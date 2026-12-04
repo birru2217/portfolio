@@ -1150,6 +1150,7 @@ function initElectricCursor() {
     let height = window.innerHeight;
     let nodes = [];
     let bursts = [];
+    let animId = null;
 
     const mouse = {
         x: -9999,
@@ -1158,13 +1159,30 @@ function initElectricCursor() {
     };
 
     function resizeCanvas() {
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
         width = window.innerWidth;
         height = window.innerHeight;
+
+        // Bilbila (<= 768px) irratti electric effect guutummaatti dhaabi
+        if (width <= 768) {
+            if (animId) {
+                cancelAnimationFrame(animId);
+                animId = null;
+            }
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            nodes = [];
+            bursts = [];
+            return;
+        }
+
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
         canvas.width = width * dpr;
         canvas.height = height * dpr;
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         createNodes();
+
+        if (!animId) {
+            animate();
+        }
     }
 
     function createNodes() {
@@ -1313,13 +1331,18 @@ function initElectricCursor() {
             }
         }
 
-        requestAnimationFrame(animate);
+        if (window.innerWidth <= 768) {
+            animId = null;
+            return;
+        }
+        animId = requestAnimationFrame(animate);
     }
 
     // Event listeners
     window.addEventListener('resize', resizeCanvas);
 
     document.addEventListener('mousemove', (e) => {
+        if (window.innerWidth <= 768) return;
         mouse.x = e.clientX;
         mouse.y = e.clientY;
         mouse.active = true;
@@ -1330,20 +1353,14 @@ function initElectricCursor() {
     });
 
     document.addEventListener('mousedown', (e) => {
+        if (window.innerWidth <= 768) return;
         mouse.x = e.clientX;
         mouse.y = e.clientY;
         mouse.active = true;
         spawnElectricBurst(e.clientX, e.clientY);
     });
 
-    document.addEventListener('touchstart', (e) => {
-        if (e.touches && e.touches[0]) {
-            spawnElectricBurst(e.touches[0].clientX, e.touches[0].clientY);
-        }
-    }, { passive: true });
-
     resizeCanvas();
-    animate();
 }
 // --- 12. TOGGLE ABOUT ME: CODE <-> PREVIEW (WITH EYE-CATCHING AUTO DEMO SWAP) ---
 let aboutUserInteracted = false;
