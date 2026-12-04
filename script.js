@@ -528,8 +528,10 @@ function loadProjects() {
             btnStyle = `background: ${cardColor}; color: #000;`;
         }
 
+        const defaultExpandedClass = window.innerWidth > 768 ? 'expanded' : '';
+
         htmlContent += `
-            <div class="project-card ${cardClass} ${project.video ? 'has-project-video' : ''} reveal" style="${cardStyle}">
+            <div class="project-card ${cardClass} ${project.video ? 'has-project-video' : ''} ${defaultExpandedClass} reveal" style="${cardStyle}">
                 ${newBadge}
                 ${videoHtml}
                 <div class="project-card-content">
@@ -604,17 +606,96 @@ function loadProjects() {
 }
 
 
-// --- 7. SECURITY & ADD PROJECT MODAL ---
+// --- 7. SECURITY & ADD PROJECT MODAL (MAGIC 3D AUTH) ---
 function authenticateAndAdd() {
-    let password = prompt("🔒 Restricted Access: Enter Developer Password to add a project:");
-    
-    if (password === "@Biruk2217") {
-        const modal = document.getElementById('addProjectModal');
-        if (modal) modal.style.display = 'flex';
-    } else if (password !== null) {
-        alert("❌ Access Denied! Incorrect Password.");
+    const authModal = document.getElementById('devAuthModal');
+    const passInput = document.getElementById('devPasswordInput');
+    const errBox = document.getElementById('devAuthError');
+    const eyeBtn = document.getElementById('authEyeBtn');
+    if (!authModal) return;
+
+    if (passInput) {
+        passInput.value = '';
+        passInput.type = 'password';
+    }
+    if (eyeBtn) eyeBtn.innerHTML = `<i class="fas fa-eye"></i>`;
+    if (errBox) {
+        errBox.classList.remove('show');
+        errBox.textContent = '';
+    }
+
+    authModal.classList.add('active');
+    authModal.setAttribute('aria-hidden', 'false');
+    setTimeout(() => {
+        if (passInput) passInput.focus();
+    }, 120);
+}
+
+function closeDevAuthModal() {
+    const authModal = document.getElementById('devAuthModal');
+    if (!authModal) return;
+    authModal.classList.remove('active');
+    authModal.setAttribute('aria-hidden', 'true');
+}
+
+function toggleAuthPassVisibility() {
+    const passInput = document.getElementById('devPasswordInput');
+    const eyeBtn = document.getElementById('authEyeBtn');
+    if (!passInput || !eyeBtn) return;
+
+    if (passInput.type === 'password') {
+        passInput.type = 'text';
+        eyeBtn.innerHTML = `<i class="fas fa-eye-slash"></i>`;
+    } else {
+        passInput.type = 'password';
+        eyeBtn.innerHTML = `<i class="fas fa-eye"></i>`;
     }
 }
+
+function verifyDevPassword() {
+    const passInput = document.getElementById('devPasswordInput');
+    const errBox = document.getElementById('devAuthError');
+    const authBox = document.getElementById('devAuthBox');
+    if (!passInput) return;
+
+    if (passInput.value === "@Biruk2217") {
+        closeDevAuthModal();
+        const modal = document.getElementById('addProjectModal');
+        if (modal) modal.style.display = 'flex';
+    } else {
+        if (errBox) {
+            errBox.textContent = "❌ Access Denied! Incorrect Password.";
+            errBox.classList.add('show');
+        }
+        if (authBox) {
+            authBox.classList.remove('auth-shake');
+            void authBox.offsetWidth;
+            authBox.classList.add('auth-shake');
+        }
+        passInput.focus();
+        passInput.select();
+    }
+}
+
+// Enter tuqnaan akka banuu fi Escape/Outside click yeroo tuqan akka cufamu
+document.addEventListener('keydown', (e) => {
+    const authModal = document.getElementById('devAuthModal');
+    if (!authModal || !authModal.classList.contains('active')) return;
+
+    if (e.key === 'Enter') {
+        e.preventDefault();
+        verifyDevPassword();
+    } else if (e.key === 'Escape') {
+        closeDevAuthModal();
+    }
+});
+
+document.addEventListener('click', (e) => {
+    const authModal = document.getElementById('devAuthModal');
+    if (authModal && e.target === authModal) {
+        closeDevAuthModal();
+    }
+});
 
 function closeProjectModal() {
     const modal = document.getElementById('addProjectModal');
@@ -683,15 +764,38 @@ window.addEventListener('DOMContentLoaded', () => {
 
     // 5. Morphing profile slideshow every 4s
     setInterval(changeProfileImage, 4000);
+
+   // 6. Initialize Magic Interactive Name
+    initMagicName();
+
+    // 7. Initialize Full-Portfolio Electric Cursor
+    initElectricCursor();
+
+    // 8. Initialize About Me Auto-Demo Swap
+    initAboutAutoSwap();
+
+    // 9. Initialize 3D Contact Photo Tilt (PC Only)
+    initContact3DPhoto();
 });
 
-// --- CARD INFO DRAWER TOGGLE (BILBILAA FI VIDEO-F) ---
+// --- CARD INFO DRAWER TOGGLE (PC IRRAA BANAA, BILBILA IRRAA CUFAA) ---
 function toggleCardDetails(button) {
     const card = button.closest('.project-card');
     if (card) {
         card.classList.toggle('expanded');
     }
 }
+
+let wasDesktopView = window.innerWidth > 768;
+window.addEventListener('resize', () => {
+    const isDesktopView = window.innerWidth > 768;
+    if (isDesktopView !== wasDesktopView) {
+        wasDesktopView = isDesktopView;
+        document.querySelectorAll('#dynamic-projects-container .project-card:not(.add-new-card)').forEach(card => {
+            card.classList.toggle('expanded', isDesktopView);
+        });
+    }
+});
 // --- 9. HIRE ME / PROJECT INQUIRY FORM (TELEGRAM & EMAIL) ---
 const HIRE_CONFIG = {
     telegramUsername: "Brex2217", // Maqaa Telegram (@ malee)
@@ -841,4 +945,531 @@ async function sendViaEmail() {
         tgBtn.disabled = false;
         emailBtn.innerHTML = originalBtnHtml;
     }
+}
+// --- 10. MAGIC INTERACTIVE DOT-PARTICLE NAME (ONE LINE + MANY DOTS) ---
+function initMagicName() {
+    const canvas = document.getElementById('magicNameCanvas');
+    const wrap = document.getElementById('magicSignatureWrap');
+    if (!canvas || !wrap) return;
+
+    const ctx = canvas.getContext('2d');
+    const TEXT = "BIRUK TADESSE";
+
+    let width = 0;
+    let height = 0;
+    let lastWidth = 0;
+    let particles = [];
+    let animId = null;
+
+    const pointer = {
+        x: -9999,
+        y: -9999,
+        active: false
+    };
+
+    function buildDotParticles() {
+        const cssWidth = Math.max(wrap.clientWidth || (window.innerWidth - 40), 280);
+        // Bilbila irratti height xiqqoo xiqqaata, PC irratti bal'aa ta'a
+        const cssHeight = cssWidth > 768 ? 190 : 120;
+
+        width = cssWidth;
+        height = cssHeight;
+        lastWidth = cssWidth;
+
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = width * dpr;
+        canvas.height = height * dpr;
+        canvas.style.width = width + 'px';
+        canvas.style.height = height + 'px';
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        // Offscreen canvas irratti "BIRUK TADESSE" sarara tokkotti barreessinee dot-itti jijjiirra
+        const offCanvas = document.createElement('canvas');
+        offCanvas.width = width;
+        offCanvas.height = height;
+        const offCtx = offCanvas.getContext('2d');
+
+        // Font size hammam iyyuu yoo ta'e sarara tokko keessa akka galu shallaguu
+        let fontSize = Math.min(width * 0.115, 112);
+        offCtx.font = `800 ${fontSize}px 'Poppins', sans-serif`;
+        const measured = offCtx.measureText(TEXT).width;
+        const maxTextWidth = width - 36;
+        if (measured > maxTextWidth) {
+            fontSize = Math.floor(fontSize * (maxTextWidth / measured));
+        }
+
+        offCtx.font = `800 ${fontSize}px 'Poppins', sans-serif`;
+        offCtx.textAlign = 'center';
+        offCtx.textBaseline = 'middle';
+        offCtx.fillStyle = '#ffffff';
+        offCtx.fillText(TEXT, width / 2, height / 2);
+
+        const imgData = offCtx.getImageData(0, 0, width, height).data;
+
+        // Baay'ina dot-ootaa (density): gap xiqqaa = dot hedduu
+        const gap = width > 800 ? 5 : (width > 480 ? 4 : 3);
+        const baseDotRadius = gap * 0.36;
+
+        particles = [];
+        for (let y = 0; y < height; y += gap) {
+            for (let x = 0; x < width; x += gap) {
+                const idx = (y * width + x) * 4;
+                if (imgData[idx + 3] > 128) {
+                    // Qarqara (edges) irratti halluu Cyan/Pink, keessa irratti White/Gold
+                    const leftEmpty = x - gap >= 0 && imgData[(y * width + (x - gap)) * 4 + 3] <= 128;
+                    const rightEmpty = x + gap < width && imgData[(y * width + (x + gap)) * 4 + 3] <= 128;
+
+                    let dotColor = '#FFFFFF';
+                    if (leftEmpty) {
+                        dotColor = '#00FFFF';
+                    } else if (rightEmpty) {
+                        dotColor = '#FF0055';
+                    } else if (Math.random() < 0.12) {
+                        dotColor = '#FFD700';
+                    }
+
+                    particles.push({
+                        baseX: x,
+                        baseY: y,
+                        x: x + (Math.random() - 0.5) * 20,
+                        y: y + (Math.random() - 0.5) * 20,
+                        vx: 0,
+                        vy: 0,
+                        baseRadius: baseDotRadius,
+                        color: dotColor,
+                        hoverColor: ['#00FF7F', '#FFD700', '#00FFFF', '#FF0055'][Math.floor(Math.random() * 4)],
+                        phase: Math.random() * Math.PI * 2
+                    });
+                }
+            }
+        }
+    }
+
+    function animateDots(time) {
+        ctx.clearRect(0, 0, width, height);
+
+        const pushRadius = width > 768 ? 95 : 65;
+        const t = time * 0.002;
+
+        for (let i = 0; i < particles.length; i++) {
+            const p = particles[i];
+            let boost = 0;
+
+            if (pointer.active) {
+                const dx = p.x - pointer.x;
+                const dy = p.y - pointer.y;
+                const dist = Math.hypot(dx, dy);
+
+                if (dist < pushRadius && dist > 0.01) {
+                    const force = (1 - dist / pushRadius);
+                    boost = force;
+                    const pushPower = force * 9.5;
+                    p.vx += (dx / dist) * pushPower;
+                    p.vy += (dy / dist) * pushPower;
+                }
+            }
+
+            // Gara bakka isaatti deebisuu (Spring physics) + sochii xiqqaayyoo idle
+            const idleX = Math.sin(t + p.phase) * 0.55;
+            const idleY = Math.cos(t + p.phase) * 0.55;
+            p.vx += (p.baseX + idleX - p.x) * 0.11;
+            p.vy += (p.baseY + idleY - p.y) * 0.11;
+
+            p.vx *= 0.80;
+            p.vy *= 0.80;
+
+            p.x += p.vx;
+            p.y += p.vy;
+
+            const speed = Math.hypot(p.vx, p.vy);
+            const isMoving = boost > 0.05 || speed > 0.8;
+            const drawRadius = p.baseRadius * (1 + Math.min(boost * 1.15 + speed * 0.06, 1.35));
+
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, drawRadius, 0, Math.PI * 2);
+            ctx.fillStyle = isMoving ? p.hoverColor : p.color;
+            ctx.fill();
+        }
+
+        animId = requestAnimationFrame(animateDots);
+    }
+
+    function updatePointer(clientX, clientY) {
+        const rect = canvas.getBoundingClientRect();
+        pointer.x = clientX - rect.left;
+        pointer.y = clientY - rect.top;
+        pointer.active = true;
+    }
+
+    canvas.addEventListener('mousemove', (e) => {
+        updatePointer(e.clientX, e.clientY);
+    });
+
+    canvas.addEventListener('mouseleave', () => {
+        pointer.active = false;
+    });
+
+    canvas.addEventListener('touchmove', (e) => {
+        if (e.touches && e.touches[0]) {
+            updatePointer(e.touches[0].clientX, e.touches[0].clientY);
+        }
+    }, { passive: true });
+
+    canvas.addEventListener('touchend', () => {
+        pointer.active = false;
+    });
+
+    window.addEventListener('resize', () => {
+        const currentWrapWidth = wrap.clientWidth || (window.innerWidth - 40);
+        if (Math.abs(currentWrapWidth - lastWidth) > 5) {
+            buildDotParticles();
+        }
+    });
+
+    // Font Poppins erga fe'amee booda dot-oota sirriitti ijaari
+    if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(() => {
+            buildDotParticles();
+            if (!animId) animId = requestAnimationFrame(animateDots);
+        });
+    } else {
+        buildDotParticles();
+        animId = requestAnimationFrame(animateDots);
+    }
+}
+
+// --- 11. FULL-PORTFOLIO ELECTRIC CURSOR LIGHTNING EFFECT ---
+function initElectricCursor() {
+    const canvas = document.getElementById('electricCursorCanvas');
+    if (!canvas) return;
+
+    const ctx = canvas.getContext('2d');
+    const colors = ['#00FF7F', '#FFD700', '#00FFFF'];
+
+    let width = window.innerWidth;
+    let height = window.innerHeight;
+    let nodes = [];
+    let bursts = [];
+
+    const mouse = {
+        x: -9999,
+        y: -9999,
+        active: false
+    };
+
+    function resizeCanvas() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        width = window.innerWidth;
+        height = window.innerHeight;
+        canvas.width = width * dpr;
+        canvas.height = height * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        createNodes();
+    }
+
+    function createNodes() {
+        const count = width > 768 ? 46 : 20;
+        nodes = [];
+        for (let i = 0; i < count; i++) {
+            nodes.push({
+                x: Math.random() * width,
+                y: Math.random() * height,
+                vx: (Math.random() - 0.5) * 0.75,
+                vy: (Math.random() - 0.5) * 0.75,
+                radius: Math.random() * 1.8 + 1.2,
+                color: colors[i % colors.length]
+            });
+        }
+    }
+
+    // Sarara balaqqeessa elektirikii (Jagged Lightning Bolt) uumuu
+    function drawLightningBolt(x1, y1, x2, y2, color, alpha, segments = 7, jaggedness = 16) {
+        const dx = x2 - x1;
+        const dy = y2 - y1;
+        const dist = Math.hypot(dx, dy);
+        if (dist < 2) return;
+
+        // Kallattii perpendicular ta'e barbaaduu
+        const nx = -dy / dist;
+        const ny = dx / dist;
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+
+        for (let i = 1; i < segments; i++) {
+            const t = i / segments;
+            const offset = (Math.random() - 0.5) * jaggedness * Math.sin(t * Math.PI);
+            const px = x1 + dx * t + nx * offset;
+            const py = y1 + dy * t + ny * offset;
+            ctx.lineTo(px, py);
+        }
+
+        ctx.lineTo(x2, y2);
+        ctx.strokeStyle = color;
+        ctx.globalAlpha = alpha;
+        ctx.lineWidth = 1.4;
+        ctx.shadowColor = color;
+        ctx.shadowBlur = 12;
+        ctx.stroke();
+        ctx.restore();
+    }
+
+    function spawnElectricBurst(x, y) {
+        const boltCount = 7;
+        for (let i = 0; i < boltCount; i++) {
+            const angle = (Math.PI * 2 * i) / boltCount + (Math.random() - 0.5) * 0.5;
+            const length = 35 + Math.random() * 45;
+            bursts.push({
+                x1: x,
+                y1: y,
+                x2: x + Math.cos(angle) * length,
+                y2: y + Math.sin(angle) * length,
+                color: colors[i % colors.length],
+                life: 1
+            });
+        }
+    }
+
+    function animate() {
+        ctx.clearRect(0, 0, width, height);
+
+        const attractRadius = 220;
+        const strikeRadius = 165;
+        let activeArcs = 0;
+        const maxArcs = 7;
+
+        for (let i = 0; i < nodes.length; i++) {
+            const node = nodes[i];
+
+            // Sochii idilee
+            node.x += node.vx;
+            node.y += node.vy;
+
+            // Yoo daangaa iskiriinii bira ga'u deebisuu
+            if (node.x < 0 || node.x > width) node.vx *= -1;
+            if (node.y < 0 || node.y > height) node.vy *= -1;
+
+            let nearMouse = false;
+
+            if (mouse.active) {
+                const dx = mouse.x - node.x;
+                const dy = mouse.y - node.y;
+                const dist = Math.hypot(dx, dy);
+
+                // Node-oonni gara cursor-itti harkifamuu (qabachuuf itti fiigu)
+                if (dist < attractRadius && dist > 18) {
+                    const pull = (1 - dist / attractRadius) * 0.45;
+                    node.x += (dx / dist) * pull * 3.2;
+                    node.y += (dy / dist) * pull * 3.2;
+                }
+
+                // Yeroo itti dhiyaatan balaqqeessi elektirikii cursor rukutuu
+                if (dist < strikeRadius && activeArcs < maxArcs) {
+                    nearMouse = true;
+                    activeArcs++;
+                    const alpha = Math.min(0.85, (1 - dist / strikeRadius) * 1.1);
+                    drawLightningBolt(node.x, node.y, mouse.x, mouse.y, node.color, alpha, 7, 18);
+                }
+            }
+
+            // Node ifa xiqqoo qabu pirojektii keessatti kaasuu
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(node.x, node.y, nearMouse ? node.radius * 1.7 : node.radius, 0, Math.PI * 2);
+            ctx.fillStyle = node.color;
+            ctx.globalAlpha = nearMouse ? 0.85 : 0.28;
+            ctx.fill();
+            ctx.restore();
+        }
+
+        // Wiirtuu elektirikii cursor naannoo
+        if (mouse.active) {
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(mouse.x, mouse.y, 4, 0, Math.PI * 2);
+            ctx.fillStyle = '#FFFFFF';
+            ctx.shadowColor = '#00FF7F';
+            ctx.shadowBlur = 16;
+            ctx.globalAlpha = 0.85;
+            ctx.fill();
+
+            ctx.beginPath();
+            ctx.arc(mouse.x, mouse.y, 13, 0, Math.PI * 2);
+            ctx.strokeStyle = '#00FFFF';
+            ctx.lineWidth = 1;
+            ctx.globalAlpha = 0.35;
+            ctx.stroke();
+            ctx.restore();
+        }
+
+        // Burst sparks yeroo click godhamu
+        for (let i = bursts.length - 1; i >= 0; i--) {
+            const b = bursts[i];
+            drawLightningBolt(b.x1, b.y1, b.x2, b.y2, b.color, b.life * 0.9, 5, 14);
+            b.life -= 0.08;
+            if (b.life <= 0) {
+                bursts.splice(i, 1);
+            }
+        }
+
+        requestAnimationFrame(animate);
+    }
+
+    // Event listeners
+    window.addEventListener('resize', resizeCanvas);
+
+    document.addEventListener('mousemove', (e) => {
+        mouse.x = e.clientX;
+        mouse.y = e.clientY;
+        mouse.active = true;
+    });
+
+    document.addEventListener('mouseleave', () => {
+        mouse.active = false;
+    });
+
+    document.addEventListener('mousedown', (e) => {
+        mouse.x = e.clientX;
+        mouse.y = e.clientY;
+        mouse.active = true;
+        spawnElectricBurst(e.clientX, e.clientY);
+    });
+
+    document.addEventListener('touchstart', (e) => {
+        if (e.touches && e.touches[0]) {
+            spawnElectricBurst(e.touches[0].clientX, e.touches[0].clientY);
+        }
+    }, { passive: true });
+
+    resizeCanvas();
+    animate();
+}
+// --- 12. TOGGLE ABOUT ME: CODE <-> PREVIEW (WITH EYE-CATCHING AUTO DEMO SWAP) ---
+let aboutUserInteracted = false;
+let aboutDemoTimers = [];
+
+function cancelAboutAutoDemo() {
+    aboutUserInteracted = true;
+    aboutDemoTimers.forEach(t => clearTimeout(t));
+    aboutDemoTimers = [];
+    const btn = document.getElementById('aboutToggleBtn');
+    if (btn) btn.classList.remove('is-auto-pressing');
+}
+
+function toggleAboutPreview(btn, isAuto = false) {
+    if (!isAuto) {
+        cancelAboutAutoDemo();
+    }
+
+    const editorWindow = document.querySelector('.code-about-window');
+    const tabText = document.getElementById('aboutTabText');
+    const tabIcon = document.getElementById('aboutTabIcon');
+    const termPrompt = document.getElementById('aboutTermPrompt');
+    if (!editorWindow || !btn) return;
+
+    // 3D Swap Glow Effect
+    editorWindow.classList.add('is-swapping');
+    setTimeout(() => {
+        editorWindow.classList.remove('is-swapping');
+    }, 380);
+
+    const isPreview = editorWindow.classList.toggle('is-preview');
+
+    if (isPreview) {
+        btn.classList.add('active');
+        btn.innerHTML = `<i class="fas fa-code"></i> <span>Code</span>`;
+        if (tabText) tabText.textContent = "about_me.preview";
+        if (tabIcon) tabIcon.className = "fas fa-file-alt";
+        if (termPrompt) termPrompt.textContent = "> previewing: About Me";
+    } else {
+        btn.classList.remove('active');
+        btn.innerHTML = `<i class="fas fa-eye"></i> <span>Preview</span>`;
+        if (tabText) tabText.textContent = "biruk_profile.js";
+        if (tabIcon) tabIcon.className = "fab fa-js";
+        if (termPrompt) termPrompt.textContent = "> node biruk_profile.js";
+    }
+}
+
+function initAboutAutoSwap() {
+    const editorWindow = document.querySelector('.code-about-window');
+    const btn = document.getElementById('aboutToggleBtn');
+    if (!editorWindow || !btn) return;
+
+    let hasPlayedDemo = false;
+
+    const runAutoDemo = () => {
+        if (hasPlayedDemo || aboutUserInteracted) return;
+        hasPlayedDemo = true;
+
+        // 1. Sekondii 1.6 booda ofii isaatii "Preview" xuqee agarsiisa
+        aboutDemoTimers.push(setTimeout(() => {
+            if (aboutUserInteracted) return;
+            btn.classList.add('is-auto-pressing');
+
+            aboutDemoTimers.push(setTimeout(() => {
+                if (aboutUserInteracted) return;
+                btn.classList.remove('is-auto-pressing');
+                toggleAboutPreview(btn, true);
+            }, 220));
+        }, 1600));
+
+        // 2. Sekondii 2.6 booda ammas ofii isaatii "Code" xuqee deebisa
+        aboutDemoTimers.push(setTimeout(() => {
+            if (aboutUserInteracted) return;
+            btn.classList.add('is-auto-pressing');
+
+            aboutDemoTimers.push(setTimeout(() => {
+                if (aboutUserInteracted) return;
+                btn.classList.remove('is-auto-pressing');
+                toggleAboutPreview(btn, true);
+            }, 220));
+        }, 4400));
+    };
+
+    if ('IntersectionObserver' in window) {
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting && entry.intersectionRatio >= 0.4) {
+                    runAutoDemo();
+                    observer.disconnect();
+                }
+            });
+        }, { threshold: 0.4 });
+
+        observer.observe(editorWindow);
+    } else {
+        runAutoDemo();
+    }
+}
+
+// --- 13. CONTACT 3D PHOTO INTERACTIVE TILT (DESKTOP ONLY) ---
+function initContact3DPhoto() {
+    const card = document.getElementById('contact3dCard');
+    if (!card) return;
+
+    const wrap = card.closest('.contact-3d-photo-wrap');
+    if (!wrap) return;
+
+    wrap.addEventListener('mousemove', (e) => {
+        if (window.innerWidth <= 991) return;
+
+        const rect = card.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+
+        const centerX = rect.width / 2;
+        const centerY = rect.height / 2;
+
+        const rotateY = ((x - centerX) / centerX) * 16;
+        const rotateX = -((y - centerY) / centerY) * 14;
+
+        card.classList.add('is-tilting');
+        card.style.transform = `rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg) scale(1.03)`;
+    });
+
+    wrap.addEventListener('mouseleave', () => {
+        card.classList.remove('is-tilting');
+        card.style.transform = '';
+    });
 }
