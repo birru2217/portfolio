@@ -2485,3 +2485,177 @@ body.mode-snow .snow-container {
 .auth-btn-cancel:hover {
     background: rgba(255, 255, 255, 0.12);
 }
+
+/* ==========================================================================
+   20. MOBILE APP POLISH (BILBILA IRRATTI WAL-IRRA KORUU BALLEESSUUF)
+   ========================================================================== */
+@media (max-width: 768px) {
+    /* 1. Navbar Bilbilaa Qulqulluu & Wal-hin tuqne */
+    nav {
+        height: 62px !important;
+        padding: 8px 12px !important;
+        gap: 8px !important;
+    }
+
+    .logo {
+        gap: 8px !important;
+        min-width: 0 !important;
+        flex: 1 !important;
+    }
+
+    .nav-logo-img {
+        width: 34px !important;
+        height: 34px !important;
+        flex-shrink: 0 !important;
+    }
+
+    .logo-text {
+        font-size: clamp(0.84rem, 3.8vw, 1rem) !important;
+        overflow: hidden !important;
+        text-overflow: ellipsis !important;
+    }
+
+    nav > div {
+        gap: 12px !important;
+        flex-shrink: 0 !important;
+    }
+
+    .mode-toggle,
+    .menu-btn {
+        font-size: 1.4rem !important;
+    }
+
+    .nav-links {
+        top: 62px !important;
+        padding: 28px 0 !important;
+    }
+
+    /* 2. Section Padding akka App Bilbilaatti Bal'isuu */
+    section {
+        min-height: auto !important;
+        padding: 85px 14px 55px 14px !important;
+    }
+
+    #home {
+        min-height: 100vh !important;
+        padding-top: 90px !important;
+    }
+
+    .section-title {
+        font-size: 2.15rem !important;
+        margin-bottom: 28px !important;
+    }
+
+    /* 3. About Me IDE Topbar ("Preview" Button Akka Hin Muramne!) */
+    .code-topbar {
+        padding: 9px 10px !important;
+        gap: 6px !important;
+        flex-wrap: nowrap !important;
+    }
+
+    .code-dots {
+        gap: 5px !important;
+        flex-shrink: 0 !important;
+    }
+
+    .code-dots span {
+        width: 9px !important;
+        height: 9px !important;
+    }
+
+    .code-tab {
+        min-width: 0 !important;
+        padding: 4px 8px !important;
+        font-size: 0.72rem !important;
+        gap: 5px !important;
+    }
+
+    .code-tab span {
+        overflow: hidden !important;
+        text-overflow: ellipsis !important;
+        white-space: nowrap !important;
+    }
+
+    .code-preview-btn {
+        flex-shrink: 0 !important;
+        padding: 5px 10px !important;
+        font-size: 0.74rem !important;
+        gap: 5px !important;
+        white-space: nowrap !important;
+    }
+
+    .code-body {
+        padding: 14px 8px !important;
+        font-size: 0.76rem !important;
+        line-height: 1.6 !important;
+    }
+
+    .indent-1 { padding-left: 12px !important; }
+    .indent-2 { padding-left: 22px !important; }
+
+    /* 4. Skills & Video Banner Bilbilaa */
+    .skill-label {
+        width: auto !important;
+        min-width: 98px !important;
+        font-size: 0.8rem !important;
+    }
+
+    .skills-chase-banner {
+        width: calc(100% + 28px) !important;
+        margin: 22px -14px 0 -14px !important;
+    }
+
+    #projects {
+        padding-top: 30px !important;
+    }
+
+    /* 5. Projects Card Buttons Bilbilaa */
+    .project-card {
+        min-height: 430px !important;
+        border-radius: 20px !important;
+    }
+
+    .project-card-content {
+        padding: 22px 16px !important;
+    }
+
+    .card-actions-wrapper {
+        gap: 8px !important;
+    }
+
+    .btn-github-code {
+        width: 40px !important;
+        height: 40px !important;
+        font-size: 1.05rem !important;
+    }
+
+    /* 6. Contact & Social Icons Bilbilaa (App Icon Style) */
+    .contact-container {
+        padding: 24px 14px !important;
+        border-radius: 22px !important;
+    }
+
+    .hire-inline-box {
+        padding: 22px 14px 18px !important;
+        margin: 20px auto 24px !important;
+        border-radius: 18px !important;
+    }
+
+    .social-icons-contact {
+        gap: 12px !important;
+        margin-top: 24px !important;
+    }
+
+    .spin-icon {
+        width: 48px !important;
+        height: 48px !important;
+        font-size: 1.4rem !important;
+    }
+
+    /* 7. Auth 3D Modal Bilbilaa */
+    .auth-3d-box,
+    .modal-box {
+        padding: 28px 18px 22px !important;
+        border-radius: 20px !important;
+    }
+}
