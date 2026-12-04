@@ -2662,4 +2662,9 @@ body.mode-snow .snow-container {
         padding: 28px 18px 22px !important;
         border-radius: 20px !important;
     }
+
+    /* 8. Bilbila irratti Electric Cursor guutummaatti dhoksuu */
+    #electricCursorCanvas {
+        display: none !important;
+    }
 }
