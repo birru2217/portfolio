@@ -17,6 +17,9 @@
     <!-- Snow Container -->
     <div class="snow-container" id="snow"></div>
 
+    <!-- ⚡ Full-Portfolio Electric Cursor Canvas -->
+    <canvas id="electricCursorCanvas"></canvas>
+
     <!-- NAVIGATION BAR -->
     <nav>
         <!-- LOGO HAARAA (Suuraa fi Barreeffama Professional) -->
@@ -81,22 +84,79 @@
         </div>
     </section>
 
-    <!-- 2. ABOUT SECTION -->
+    <!-- 2. ABOUT SECTION (CODE EDITOR STYLE) -->
     <section id="about">
         <h2 class="section-title reveal">About <span>Me</span></h2>
-        <div class="about-content reveal">
-            <p>
-                I'm a Computer Science and Engineering (CSE) student at <strong class="color-text-2">Bule Hora University (BHU)</strong>, currently holding a <span class="highlight-gpa color-bg-1">GPA of 3.8</span>. Over the past few years, I've focused on building software that actually works well — not just code that runs, but systems that are clean, reliable, and easy to maintain.
-            </p>
-            <p>
-                I've worked across a few different areas: building an <span class="color-text-4">Enterprise Desktop System</span>, developing responsive <span class="color-text-5">Web Platforms</span>, and automating workflows using the <span class="color-text-6">Telegram API</span>. Each project taught me something different, but the goal has always stayed the same — build something that solves a real problem, not just something that looks good on paper.
-            </p>
-            <p>
-                What actually drives me is seeing everyday problems around me and thinking, "this could be solved with a bit of code." That's where most of my ideas come from. I don't see technology as something separate from real life; I see it as a tool that can make ordinary processes faster, simpler, and less frustrating for the people who deal with them.
-            </p>
-            <p>
-                I also believe showing up consistently matters more than being naturally talented. I'm still learning, still improving, and I plan to keep building projects that push me to get better — one at a time.
-            </p>
+
+        <div class="code-about-window reveal">
+            <!-- IDE Top Bar -->
+            <div class="code-topbar">
+                <div class="code-dots">
+                    <span class="dot-red"></span>
+                    <span class="dot-yellow"></span>
+                    <span class="dot-green"></span>
+                </div>
+                <div class="code-tab">
+                    <i class="fab fa-js" id="aboutTabIcon"></i>
+                    <span id="aboutTabText">biruk_profile.js</span>
+                </div>
+                <button type="button" class="code-preview-btn" id="aboutToggleBtn" onclick="toggleAboutPreview(this)" title="Switch between Code & Preview">
+                    <i class="fas fa-eye"></i> <span>Preview</span>
+                </button>
+            </div>
+
+            <!-- Code Content -->
+            <div class="code-body" id="aboutCodeBody">
+                <div class="code-line"><span class="ln">01</span><span class="lc"><span class="c-comment">/**</span></span></div>
+                <div class="code-line"><span class="ln">02</span><span class="lc"><span class="c-comment"> * Biruk Tadesse — Software Engineer Profile</span></span></div>
+                <div class="code-line"><span class="ln">03</span><span class="lc"><span class="c-comment"> */</span></span></div>
+                <div class="code-line"><span class="ln">04</span><span class="lc"><span class="c-kw">const</span> <span class="c-var">biruk</span> <span class="c-punc">=</span> <span class="c-brace">{</span></span></div>
+                <div class="code-line"><span class="ln">05</span><span class="lc indent-1"><span class="c-key">role</span><span class="c-punc">:</span> <span class="c-str">"CSE Student &amp; Software Engineer"</span><span class="c-punc">,</span></span></div>
+                <div class="code-line"><span class="ln">06</span><span class="lc indent-1"><span class="c-key">university</span><span class="c-punc">:</span> <span class="c-str-gold">"Bule Hora University (BHU)"</span><span class="c-punc">,</span></span></div>
+                <div class="code-line"><span class="ln">07</span><span class="lc indent-1"><span class="c-key">gpa</span><span class="c-punc">:</span> <span class="c-num-badge">3.8</span><span class="c-punc">,</span></span></div>
+                <div class="code-line"><span class="ln">08</span><span class="lc indent-1"><span class="c-key">focus</span><span class="c-punc">:</span> <span class="c-str">"Clean, reliable &amp; maintainable systems"</span><span class="c-punc">,</span></span></div>
+                <div class="code-line"><span class="ln">09</span><span class="lc">&nbsp;</span></div>
+                <div class="code-line"><span class="ln">10</span><span class="lc indent-1"><span class="c-key">builtSystems</span><span class="c-punc">:</span> <span class="c-brace">[</span></span></div>
+                <div class="code-line"><span class="ln">11</span><span class="lc indent-2"><span class="c-str-purple">"Enterprise Desktop System"</span><span class="c-punc">,</span></span></div>
+                <div class="code-line"><span class="ln">12</span><span class="lc indent-2"><span class="c-str-orange">"Responsive Web Platforms"</span><span class="c-punc">,</span></span></div>
+                <div class="code-line"><span class="ln">13</span><span class="lc indent-2"><span class="c-str-cyan">"Telegram API Automation"</span></span></div>
+                <div class="code-line"><span class="ln">14</span><span class="lc indent-1"><span class="c-brace">]</span><span class="c-punc">,</span></span></div>
+                <div class="code-line"><span class="ln">15</span><span class="lc">&nbsp;</span></div>
+                <div class="code-line"><span class="ln">16</span><span class="lc indent-1"><span class="c-key">mindset</span><span class="c-punc">:</span> <span class="c-brace">{</span></span></div>
+                <div class="code-line"><span class="ln">17</span><span class="lc indent-2"><span class="c-key">motivation</span><span class="c-punc">:</span> <span class="c-str">"Seeing everyday problems and thinking: 'This could be solved with code.'"</span><span class="c-punc">,</span></span></div>
+                <div class="code-line"><span class="ln">18</span><span class="lc indent-2"><span class="c-key">philosophy</span><span class="c-punc">:</span> <span class="c-str">"Tech should make ordinary life faster, simpler, and less frustrating."</span><span class="c-punc">,</span></span></div>
+                <div class="code-line"><span class="ln">19</span><span class="lc indent-2"><span class="c-key">goal</span><span class="c-punc">:</span> <span class="c-str">"Build software that solves real problems — not just code that looks good on paper."</span><span class="c-punc">,</span></span></div>
+                <div class="code-line"><span class="ln">20</span><span class="lc indent-2"><span class="c-key">belief</span><span class="c-punc">:</span> <span class="c-str">"Showing up consistently matters more than natural talent. Keep improving, one project at a time."</span></span></div>
+                <div class="code-line"><span class="ln">21</span><span class="lc indent-1"><span class="c-brace">}</span><span class="c-punc">,</span></span></div>
+                <div class="code-line"><span class="ln">22</span><span class="lc">&nbsp;</span></div>
+                <div class="code-line"><span class="ln">23</span><span class="lc indent-1"><span class="c-key">availableForWork</span><span class="c-punc">:</span> <span class="c-bool">true</span></span></div>
+                <div class="code-line"><span class="ln">24</span><span class="lc"><span class="c-brace">}</span><span class="c-punc">;</span></span></div>
+            </div>
+
+            <!-- Barreeffama Duraanii (Preview Mode) -->
+            <div class="about-preview-body" id="aboutPreviewBody">
+                <p>
+                    I'm a Computer Science and Engineering (CSE) student at <strong class="color-text-2">Bule Hora University (BHU)</strong>, currently holding a <span class="highlight-gpa color-bg-1">GPA of 3.8</span>. Over the past few years, I've focused on building software that actually works well — not just code that runs, but systems that are clean, reliable, and easy to maintain.
+                </p>
+                <p>
+                    I've worked across a few different areas: building an <span class="color-text-4">Enterprise Desktop System</span>, developing responsive <span class="color-text-5">Web Platforms</span>, and automating workflows using the <span class="color-text-6">Telegram API</span>. Each project taught me something different, but the goal has always stayed the same — build something that solves a real problem, not just something that looks good on paper.
+                </p>
+                <p>
+                    What actually drives me is seeing everyday problems around me and thinking, "this could be solved with a bit of code." That's where most of my ideas come from. I don't see technology as something separate from real life; I see it as a tool that can make ordinary processes faster, simpler, and less frustrating for the people who deal with them.
+                </p>
+                <p>
+                    I also believe showing up consistently matters more than being naturally talented. I'm still learning, still improving, and I plan to keep building projects that push me to get better — one at a time.
+                </p>
+            </div>
+
+            <!-- Terminal Output Bar -->
+            <div class="code-terminal-bar">
+                <span class="term-prompt" id="aboutTermPrompt">&gt; node biruk_profile.js</span>
+                <span class="term-output">
+                    <span class="term-ok">[READY]</span> Still learning. Still building.
+                    <span class="term-cursor">_</span>
+                </span>
+            </div>
         </div>
     </section>
 
@@ -138,6 +198,120 @@
                 <div class="skill-box color-skill-13"><i class="fab fa-figma"></i><h3>UI/UX</h3></div>
             </div>
         </div>
+
+        <!-- 📊 FRONTEND & BACKEND SKILL METERS (100% BREAKDOWN) -->
+        <div class="skills-breakdown-grid reveal">
+            <!-- BITAAN: FRONTEND -->
+            <div class="skill-category-card skill-col-frontend">
+                <div class="skill-cat-header">
+                    <i class="fas fa-laptop-code"></i>
+                    <h3>Frontend</h3>
+                </div>
+
+                <div class="skill-meter-list">
+                    <div class="skill-meter-row" style="--bar-color: #e34f26; --target-width: 98%;">
+                        <span class="skill-label"><i class="fab fa-html5"></i> HTML</span>
+                        <div class="skill-bar-track"><div class="skill-bar-fill"></div></div>
+                        <span class="skill-percent">98%</span>
+                    </div>
+
+                    <div class="skill-meter-row" style="--bar-color: #2965f1; --target-width: 95%;">
+                        <span class="skill-label"><i class="fab fa-css3-alt"></i> CSS</span>
+                        <div class="skill-bar-track"><div class="skill-bar-fill"></div></div>
+                        <span class="skill-percent">95%</span>
+                    </div>
+
+                    <div class="skill-meter-row" style="--bar-color: #f7df1e; --target-width: 90%;">
+                        <span class="skill-label"><i class="fab fa-js"></i> JavaScript</span>
+                        <div class="skill-bar-track"><div class="skill-bar-fill"></div></div>
+                        <span class="skill-percent">90%</span>
+                    </div>
+
+                    <div class="skill-meter-row" style="--bar-color: #38bdf8; --target-width: 92%;">
+                        <span class="skill-label"><i class="fas fa-wind"></i> Tailwind / BS</span>
+                        <div class="skill-bar-track"><div class="skill-bar-fill"></div></div>
+                        <span class="skill-percent">92%</span>
+                    </div>
+
+                    <div class="skill-meter-row" style="--bar-color: #61DBFB; --target-width: 85%;">
+                        <span class="skill-label"><i class="fab fa-react"></i> React</span>
+                        <div class="skill-bar-track"><div class="skill-bar-fill"></div></div>
+                        <span class="skill-percent">85%</span>
+                    </div>
+
+                    <div class="skill-meter-row" style="--bar-color: #F24E1E; --target-width: 88%;">
+                        <span class="skill-label"><i class="fab fa-figma"></i> UI / UX</span>
+                        <div class="skill-bar-track"><div class="skill-bar-fill"></div></div>
+                        <span class="skill-percent">88%</span>
+                    </div>
+
+                    <div class="skill-meter-row" style="--bar-color: #3DDC84; --target-width: 86%;">
+                        <span class="skill-label"><i class="fab fa-android"></i> Android UI</span>
+                        <div class="skill-bar-track"><div class="skill-bar-fill"></div></div>
+                        <span class="skill-percent">86%</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- MIRGAAN: BACKEND (MIRRORED AKKA SUURAA 2FFAA) -->
+            <div class="skill-category-card skill-col-backend">
+                <div class="skill-cat-header">
+                    <i class="fas fa-server"></i>
+                    <h3>Backend</h3>
+                </div>
+
+                <div class="skill-meter-list">
+                    <div class="skill-meter-row" style="--bar-color: #777bb4; --target-width: 90%;">
+                        <span class="skill-label">PHP <i class="fab fa-php"></i></span>
+                        <div class="skill-bar-track"><div class="skill-bar-fill"></div></div>
+                        <span class="skill-percent">90%</span>
+                    </div>
+
+                    <div class="skill-meter-row" style="--bar-color: #00a8cc; --target-width: 89%;">
+                        <span class="skill-label">MySQL <i class="fas fa-database"></i></span>
+                        <div class="skill-bar-track"><div class="skill-bar-fill"></div></div>
+                        <span class="skill-percent">89%</span>
+                    </div>
+
+                    <div class="skill-meter-row" style="--bar-color: #f89820; --target-width: 91%;">
+                        <span class="skill-label">Java <i class="fab fa-java"></i></span>
+                        <div class="skill-bar-track"><div class="skill-bar-fill"></div></div>
+                        <span class="skill-percent">91%</span>
+                    </div>
+
+                    <div class="skill-meter-row" style="--bar-color: #3776ab; --target-width: 87%;">
+                        <span class="skill-label">Python <i class="fab fa-python"></i></span>
+                        <div class="skill-bar-track"><div class="skill-bar-fill"></div></div>
+                        <span class="skill-percent">87%</span>
+                    </div>
+
+                    <div class="skill-meter-row" style="--bar-color: #0088cc; --target-width: 92%;">
+                        <span class="skill-label">Bot API <i class="fab fa-telegram"></i></span>
+                        <div class="skill-bar-track"><div class="skill-bar-fill"></div></div>
+                        <span class="skill-percent">92%</span>
+                    </div>
+
+                    <div class="skill-meter-row" style="--bar-color: #6DB33F; --target-width: 84%;">
+                        <span class="skill-label">Spring Boot <i class="fas fa-leaf"></i></span>
+                        <div class="skill-bar-track"><div class="skill-bar-fill"></div></div>
+                        <span class="skill-percent">84%</span>
+                    </div>
+
+                    <div class="skill-meter-row" style="--bar-color: #00599C; --target-width: 82%;">
+                        <span class="skill-label">C++ <i class="fas fa-code"></i></span>
+                        <div class="skill-bar-track"><div class="skill-bar-fill"></div></div>
+                        <span class="skill-percent">82%</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 🎬 FUNNY CHASE VIDEO BANNER (INFINITE HORIZONTAL LOOP) -->
+        <div class="skills-chase-banner reveal">
+            <video autoplay loop muted playsinline>
+                <source src="videos/skills-chase.mp4" type="video/mp4">
+            </video>
+        </div>
     </section>
 
     <!-- 4. PROJECTS SECTION (DYNAMICALLY GENERATED) -->
@@ -152,6 +326,7 @@
     <!-- 5. CONTACT SECTION (3D FLIP STYLE) -->
     <section id="contact">
         <h2 class="section-title reveal">Get In <span>Touch</span></h2>
+        <div class="contact-layout-row">
         <div class="contact-container reveal">
             <p>I am currently available for freelance projects, remote engineering roles, and collaborative tech partnerships. Let's engineer the future together!</p>
            <!-- 💼 HIRE ME / PROJECT INQUIRY BOX (DIRECTLY VISIBLE) -->
@@ -238,18 +413,35 @@
 </div>
             <div class="social-icons-contact">
                 <a href="https://github.com/birru2217" target="_blank" title="GitHub" class="spin-icon contact-github"><i class="fab fa-github"></i></a>
-                <!-- HAARAA: LinkedIn -->
                 <a href="https://www.linkedin.com/in/biruktadesse1" target="_blank" title="LinkedIn" class="spin-icon contact-linkedin"><i class="fab fa-linkedin-in"></i></a>
-                <!-- YouTube, TikTok, fi X (Twitter) -->
-                <a href="https://www.youtube.com/@brex-media" target="_blank" title="YouTube" class="spin-icon contact-youtube"><i class="fab fa-youtube"></i></a>
-                <a href="https://www.tiktok.com/@birru2217" target="_blank" title="TikTok" class="spin-icon contact-tiktok"><i class="fab fa-tiktok"></i></a>
-                <a href="https://twitter.com/birru2217" target="_blank" title="X (Twitter)" class="spin-icon contact-x"><i class="fab fa-x-twitter"></i></a>
                 <a href="https://t.me/brex2217" target="_blank" title="Telegram" class="spin-icon contact-telegram"><i class="fab fa-telegram"></i></a>
                 <a href="https://wa.me/qr/BDSXDWGVVXDEC1" target="_blank" title="WhatsApp" class="spin-icon contact-whatsapp"><i class="fab fa-whatsapp"></i></a>
                 <a href="https://www.facebook.com/profile.php?id=61564927622966" target="_blank" title="Facebook" class="spin-icon contact-facebook"><i class="fab fa-facebook"></i></a>
-                <a href="https://www.instagram.com/brex2217?igsh=NXljaTloMnJycWFq" target="_blank" title="Instagram" class="spin-icon contact-instagram"><i class="fab fa-instagram"></i></a>
                 <a href="mailto:tadesebiruk515@gmail.com" title="Email" class="spin-icon contact-email"><i class="fas fa-envelope"></i></a>
             </div>
+        </div>
+
+        <!-- 🪩 3D FLOATING PHOTO (PC / DESKTOP QOFA IRRATTI) -->
+        <div class="contact-3d-photo-wrap reveal">
+            <div class="contact-3d-stage">
+                <div class="contact-3d-halo"></div>
+                <div class="contact-3d-card" id="contact3dCard">
+                    <div class="contact-3d-frame">
+                        <img src="profile111.png" onerror="this.src='profile.png'" alt="Biruk Tadesse 3D">
+                        <div class="contact-3d-shine"></div>
+                    </div>
+                    <div class="contact-3d-badge">
+                        <span class="hire-pulse-dot"></span>
+                        <span>Biruk.dev • Software Engineer</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        </div>
+
+        <!-- ✨ MAGIC INTERACTIVE DOT-PARTICLE NAME (ONE LINE) -->
+        <div class="magic-signature-wrap reveal" id="magicSignatureWrap">
+            <canvas id="magicNameCanvas" aria-label="Biruk Tadesse"></canvas>
         </div>
     </section>
 
@@ -265,6 +457,42 @@
             
             <button class="btn-save" onclick="saveNewProject()">Save Project</button>
             <button class="btn-cancel" onclick="closeProjectModal()">Cancel</button>
+        </div>
+    </div>
+
+    <!-- 🔐 MAGIC 3D DEVELOPER PASSWORD MODAL -->
+    <div class="auth-3d-modal" id="devAuthModal" aria-hidden="true">
+        <div class="auth-3d-box" id="devAuthBox" role="dialog" aria-modal="true" aria-labelledby="devAuthTitle">
+            <button type="button" class="auth-close-btn" onclick="closeDevAuthModal()" aria-label="Close">
+                <i class="fas fa-times"></i>
+            </button>
+
+            <div class="auth-3d-orb">
+                <i class="fas fa-shield-halved"></i>
+            </div>
+
+            <div class="auth-eyebrow">DEVELOPER ACCESS ONLY</div>
+            <h2 class="auth-title" id="devAuthTitle">Restricted <span>Access</span></h2>
+            <p class="auth-subtitle">Enter your developer password to add a new project.</p>
+
+            <div class="auth-input-wrap">
+                <i class="fas fa-key auth-key-icon"></i>
+                <input type="password" id="devPasswordInput" placeholder="Enter developer password..." autocomplete="off">
+                <button type="button" class="auth-eye-btn" id="authEyeBtn" onclick="toggleAuthPassVisibility()" aria-label="Show password">
+                    <i class="fas fa-eye"></i>
+                </button>
+            </div>
+
+            <div id="devAuthError" class="auth-error-msg" role="alert"></div>
+
+            <div class="auth-btn-group">
+                <button type="button" class="auth-btn-unlock" onclick="verifyDevPassword()">
+                    <i class="fas fa-unlock-alt"></i> Unlock
+                </button>
+                <button type="button" class="auth-btn-cancel" onclick="closeDevAuthModal()">
+                    Cancel
+                </button>
+            </div>
         </div>
     </div>
 
