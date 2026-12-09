@@ -2668,12 +2668,15 @@ body.mode-snow .snow-container {
         display: none !important;
     }
 }
-/* --- HERO SOCIAL ICONS (GITHUB & LINKEDIN) --- */
+/* --- HERO SOCIAL ICONS (WALAKKAA BUTTON-OOTA LAMEENII JALATTI) --- */
 .hero-social-icons {
     display: flex;
     align-items: center;
-    gap: 16px;
-    margin-top: 25px; /* Button-oota gubbaa irraa fageenya qabaata */
+    justify-content: center; /* Gidduu/Walakkaa qabachiisa */
+    gap: 18px;
+    margin-top: 22px;
+    width: 100%;
+    max-width: 395px; /* Dheerina button-oota lameenii wajjin wal-qixxee godha */
 }
 
 .hero-icon {
@@ -2688,10 +2691,8 @@ body.mode-snow .snow-container {
     background: rgba(255, 255, 255, 0.05);
     backdrop-filter: blur(10px);
     transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-    position: relative;
 }
 
-/* GitHub Style */
 .github-btn {
     color: #ffffff;
     border: 1.5px solid rgba(255, 255, 255, 0.3);
@@ -2703,10 +2704,8 @@ body.mode-snow .snow-container {
     color: #000000;
     transform: translateY(-5px) scale(1.1);
     box-shadow: 0 8px 25px rgba(255, 255, 255, 0.4);
-    border-color: #ffffff;
 }
 
-/* LinkedIn Style */
 .linkedin-btn {
     color: #0077b5;
     border: 1.5px solid rgba(0, 119, 181, 0.5);
@@ -2718,19 +2717,13 @@ body.mode-snow .snow-container {
     color: #ffffff;
     transform: translateY(-5px) scale(1.1);
     box-shadow: 0 8px 25px rgba(0, 119, 181, 0.6);
-    border-color: #0077b5;
 }
 
 /* Mobile Responsive */
 @media (max-width: 768px) {
     .hero-social-icons {
-        justify-content: center;
+        max-width: 100% !important;
+        justify-content: center !important;
         margin-top: 20px;
-        gap: 14px;
-    }
-    .hero-icon {
-        width: 44px;
-        height: 44px;
-        font-size: 1.2rem;
     }
 }
