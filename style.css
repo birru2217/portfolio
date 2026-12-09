@@ -30,7 +30,9 @@ body {
     color: var(--white);
     overflow-x: hidden;
     
-    /* Disable Text Select & Set Default Arrow Cursor */
+    /* 👇 OFUMAAN KAN NAMNI KAMUU BANEEN 90% TAASISA 👇 */
+    zoom: 90%;
+
     -webkit-user-select: none;
     -moz-user-select: none;
     -ms-user-select: none;
