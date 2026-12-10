@@ -232,6 +232,19 @@ function createSnowflake() {
 // ========================================================
 const defaultProjects = [
    {
+        title: "🏢 WabiSoftware Dev Team",
+        tags: ["Next.js", "TypeScript", "Tailwind CSS", "i18n", "Auth", "Vercel"],
+        description: "A full-stack software agency & developer marketplace platform delivering mobile apps, websites, ERP systems, and AI automation for businesses in Ethiopia and worldwide. Built with Next.js, TypeScript, and Tailwind CSS, featuring verified developer profiles, project & service catalogs, courses, multi-language support (i18n), theme switching, and user authentication.",
+        link: "https://wabisoftware-developers-team.vercel.app/",
+        githubLink: "https://github.com/birru2217/Wabi-Software-Developers-Team",
+        btnText: "Visit Website",
+        icon: "fas fa-globe",
+        themeClass: null,
+        color: "#2dd4bf",
+        createdAt: "2026-12-10",
+        isNew: true
+    },
+   {
         title: "🚀 RLMS Web",
         tags: ["PHP 8.x", "Vanilla JS", "MySQLi", "AJAX"],
         video: "videos/rlms.mp4", 
@@ -392,6 +405,11 @@ function loadProjects() {
     
     if (!savedProjects || savedProjects.length < defaultProjects.length) {
         savedProjects = defaultProjects;
+    }
+
+    // WabiSoftware yoo localStorage keessa hin jiraanne battalumatti #01 irratti dabali
+    if (!savedProjects.some(p => p.title && p.title.includes("WabiSoftware"))) {
+        savedProjects.unshift(defaultProjects[0]);
     }
 
     // Always ensure RLMS is current with live link & video preview
@@ -558,8 +576,8 @@ function loadProjects() {
                             <span>${project.btnText || 'View Project'}</span>
                         </a>
 
-                        ${(project.downloadLink || project.apkLink) ? `
-                            <a href="${project.link}" class="btn-github-code" target="_blank" rel="noopener noreferrer" title="View Source Code on GitHub">
+                        ${(project.downloadLink || project.apkLink || project.githubLink) ? `
+                            <a href="${project.githubLink ? project.githubLink : project.link}" class="btn-github-code" target="_blank" rel="noopener noreferrer" title="View Source Code on GitHub">
                                 <i class="fab fa-github"></i>
                             </a>
                         ` : ''}
