@@ -234,6 +234,7 @@ const defaultProjects = [
    {
         title: "🏢 WabiSoftware Dev Team",
         tags: ["Next.js", "TypeScript", "Tailwind CSS", "i18n", "Auth", "Vercel"],
+        cover: "videos/wabisoftware-cover.png",
         description: "A full-stack software agency & developer marketplace platform delivering mobile apps, websites, ERP systems, and AI automation for businesses in Ethiopia and worldwide. Built with Next.js, TypeScript, and Tailwind CSS, featuring verified developer profiles, project & service catalogs, courses, multi-language support (i18n), theme switching, and user authentication.",
         link: "https://wabisoftware-developers-team.vercel.app/",
         githubLink: "https://github.com/birru2217/Wabi-Software-Developers-Team",
@@ -407,9 +408,13 @@ function loadProjects() {
         savedProjects = defaultProjects;
     }
 
-    // WabiSoftware yoo localStorage keessa hin jiraanne battalumatti #01 irratti dabali
+   // WabiSoftware yoo localStorage keessa hin jiraanne battalumatti #01 irratti dabali
     if (!savedProjects.some(p => p.title && p.title.includes("WabiSoftware"))) {
         savedProjects.unshift(defaultProjects[0]);
+    }
+    const wabiProject = savedProjects.find(p => p.title && p.title.includes("WabiSoftware"));
+    if (wabiProject && !wabiProject.video) {
+        wabiProject.cover = "videos/wabisoftware-cover.png";
     }
 
     // Always ensure RLMS is current with live link & video preview
@@ -508,7 +513,7 @@ function loadProjects() {
             });
         }
 
-        // Full-card background video yoo qabaate (INFINITE LOOP GUARANTEED)
+        // Full-card background video ykn cover image yoo qabaate
         let videoHtml = "";
         if (project.video) {
             let posterAttr = project.poster ? `poster="${project.poster}"` : "";
@@ -526,6 +531,13 @@ function loadProjects() {
                         <source src="${project.video}" type="video/mp4">
                         Your browser does not support HTML5 video.
                     </video>
+                </div>
+            `;
+        } else if (project.cover || project.poster) {
+            const coverSrc = project.cover || project.poster;
+            videoHtml = `
+                <div class="project-video-wrapper">
+                    <img class="project-preview-video" src="${coverSrc}" alt="${project.title} Cover">
                 </div>
             `;
         }
@@ -549,7 +561,7 @@ function loadProjects() {
         const defaultExpandedClass = window.innerWidth > 768 ? 'expanded' : '';
 
         htmlContent += `
-            <div class="project-card ${cardClass} ${project.video ? 'has-project-video' : ''} ${defaultExpandedClass} reveal" style="${cardStyle}">
+            <div class="project-card ${cardClass} ${(project.video || project.cover || project.poster) ? 'has-project-video' : ''} ${defaultExpandedClass} reveal" style="${cardStyle}">
                 ${newBadge}
                 ${videoHtml}
                 <div class="project-card-content">
