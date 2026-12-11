@@ -236,7 +236,7 @@ const defaultProjects = [
         tags: ["Next.js", "TypeScript", "Tailwind CSS", "i18n", "Auth", "Vercel"],
         cover: "videos/wabisoftware-cover.png",
         description: "A full-stack software agency & developer marketplace platform delivering mobile apps, websites, ERP systems, and AI automation for businesses in Ethiopia and worldwide. Built with Next.js, TypeScript, and Tailwind CSS, featuring verified developer profiles, project & service catalogs, courses, multi-language support (i18n), theme switching, and user authentication.",
-        link: "https://wabisoftware-developers-team.vercel.app/",
+        link: "https://wabisoftware.vercel.app/",
         githubLink: "https://github.com/birru2217/Wabi-Software-Developers-Team",
         btnText: "Visit Website",
         icon: "fas fa-globe",
