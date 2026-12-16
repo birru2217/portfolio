@@ -264,7 +264,7 @@ const defaultProjects = [
         video: "videos/infoplus.mp4", 
         poster: "videos/infoplus-poster.jpg", 
         description: "A dynamic, high-performance Job Matchmaking platform. Features dual role-based access (Employer & Candidate), auto-generated OTP security, and responsive UI built with Tailwind CSS & AlpineJS.", 
-        link: "https://infoplus.ifree.page/",
+        link: "https://infoplus.free.nf/",
         btnText: "Visit Website", 
         icon: "fas fa-external-link-alt", 
         themeClass: null, 
