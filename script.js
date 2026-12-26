@@ -1085,11 +1085,72 @@ function showHireSuccessWithActions(text, actionsHtml) {
     statusBox.className = 'hire-status-msg success';
 }
 
+const MAX_PROJECT_FILE_BYTES = 5 * 1024 * 1024; // 5MB
+
+function formatFileSize(bytes) {
+    if (bytes < 1024) return `${bytes} B`;
+    if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+    return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+}
+
+function handleProjectFileChange(inputEl) {
+    const selectedBox = document.getElementById('projectFileSelected');
+    const nameEl = document.getElementById('projectFileName');
+    const sizeEl = document.getElementById('projectFileSize');
+    const placeholderEl = document.getElementById('projectFilePlaceholder');
+
+    if (!inputEl || !inputEl.files || !inputEl.files[0]) {
+        clearProjectFile();
+        return;
+    }
+
+    const file = inputEl.files[0];
+    if (file.size > MAX_PROJECT_FILE_BYTES) {
+        clearProjectFile();
+        showHireStatus("⚠️ Attached file exceeds the 5MB limit. Please choose a smaller file.", "error");
+        return;
+    }
+
+    if (nameEl) nameEl.textContent = file.name;
+    if (sizeEl) sizeEl.textContent = `(${formatFileSize(file.size)})`;
+    if (selectedBox) selectedBox.style.display = 'flex';
+    if (placeholderEl) placeholderEl.textContent = "Change attached file";
+}
+
+function clearProjectFile() {
+    const inputEl = document.getElementById('projectFile');
+    const selectedBox = document.getElementById('projectFileSelected');
+    const nameEl = document.getElementById('projectFileName');
+    const sizeEl = document.getElementById('projectFileSize');
+    const placeholderEl = document.getElementById('projectFilePlaceholder');
+
+    if (inputEl) inputEl.value = '';
+    if (nameEl) nameEl.textContent = '';
+    if (sizeEl) sizeEl.textContent = '';
+    if (selectedBox) selectedBox.style.display = 'none';
+    if (placeholderEl) placeholderEl.textContent = "Choose a file or tap to attach (PDF, Image, Doc, ZIP)";
+}
+
+function escapeHtml(str) {
+    return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+}
+
 function sendViaTelegram() {
     const data = getValidatedHireData();
     if (!data) return;
 
-    const fullMessage = buildHireFormattedMessage(data);
+    const fileInput = document.getElementById('projectFile');
+    const attachedFile = fileInput && fileInput.files && fileInput.files[0] ? fileInput.files[0] : null;
+
+    let fullMessage = buildHireFormattedMessage(data);
+    if (attachedFile) {
+        fullMessage += `\n\n📎 Attached file ready: ${attachedFile.name} (I will drop it in this chat!)`;
+    }
+
     copyHireMessage(fullMessage);
 
     const tgAppUrl = `tg://resolve?domain=${HIRE_CONFIG.telegramUsername}&text=${encodeURIComponent(fullMessage)}`;
@@ -1097,36 +1158,107 @@ function sendViaTelegram() {
 
     window.location.href = tgAppUrl;
 
+    const fileNote = attachedFile
+        ? ` You can drop "${escapeHtml(attachedFile.name)}" directly inside the Telegram chat once it opens.`
+        : "";
+
     showHireSuccessWithActions(
-        "✅ Opening Telegram with your message! It is also copied to your clipboard—just paste if needed.",
+        `✅ Opening Telegram with your message! It is also copied to your clipboard—just paste if needed.${fileNote}`,
         `<a href="${tgWebUrl}" target="_blank" rel="noopener noreferrer" class="hire-fallback-btn hire-fallback-primary">Open Telegram Web</a>` +
         `<button type="button" class="hire-fallback-btn hire-fallback-secondary" onclick="copyLastHireMessage(this)">📋 Copy Message</button>`
     );
 }
 
-function sendViaEmail() {
+async function sendViaEmail() {
     const data = getValidatedHireData();
     if (!data) return;
 
-    const subject = `New Project Inquiry: ${data.projectType} (${data.budget}) - ${data.name}`;
-    const body = buildHireFormattedMessage(data);
+    const fileInput = document.getElementById('projectFile');
+    const attachedFile = fileInput && fileInput.files && fileInput.files[0] ? fileInput.files[0] : null;
 
+    if (attachedFile && attachedFile.size > MAX_PROJECT_FILE_BYTES) {
+        showHireStatus("⚠️ Attached file exceeds the 5MB limit. Please choose a smaller file.", "error");
+        return;
+    }
+
+    const subject = `New Project Inquiry: ${data.projectType} (${data.budget}) - from ${data.name}`;
+    const body = buildHireFormattedMessage(data);
     copyHireMessage(body);
 
     const mailtoUrl = `mailto:${HIRE_CONFIG.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-    const gmailWebUrl =
-        `https://mail.google.com/mail/?view=cm&fs=1` +
-        `&to=${encodeURIComponent(HIRE_CONFIG.email)}` +
-        `&su=${encodeURIComponent(subject)}` +
-        `&body=${encodeURIComponent(body)}`;
 
-    window.location.href = mailtoUrl;
+    const showMailtoFallback = (reasonText) => {
+        const attachNote = attachedFile
+            ? ` Please remember to attach "${escapeHtml(attachedFile.name)}" manually in your mail app.`
+            : "";
+        showHireSuccessWithActions(
+            `${reasonText}${attachNote}`,
+            `<a href="${mailtoUrl}" class="hire-fallback-btn hire-fallback-primary">Open Email App</a>` +
+            `<button type="button" class="hire-fallback-btn hire-fallback-secondary" onclick="copyLastHireMessage(this)">📋 Copy Message</button>`
+        );
+    };
 
-    showHireSuccessWithActions(
-        "✅ Opening your Email app with your message pre-filled — just press Send!",
-        `<a href="${gmailWebUrl}" target="_blank" rel="noopener noreferrer" class="hire-fallback-btn hire-fallback-primary">Open Gmail Web</a>` +
-        `<button type="button" class="hire-fallback-btn hire-fallback-secondary" onclick="copyLastHireMessage(this)">📋 Copy Message</button>`
-    );
+    if (window.location.protocol === "file:") {
+        window.location.href = mailtoUrl;
+        showMailtoFallback("📩 Opening your Email app with your message pre-filled!");
+        return;
+    }
+
+    const emailBtn = document.getElementById('btnSendEmail');
+    const tgBtn = document.getElementById('btnSendTelegram');
+    const originalBtnHtml = emailBtn.innerHTML;
+
+    emailBtn.disabled = true;
+    tgBtn.disabled = true;
+    emailBtn.innerHTML = `<i class="fas fa-spinner fa-spin"></i> <span>Sending...</span>`;
+
+    try {
+        const formData = new FormData();
+        formData.append("name", data.name);
+        formData.append("email", data.email);
+        formData.append("projectType", data.projectType);
+        formData.append("budget", data.budget);
+        formData.append("message", data.details);
+        formData.append("_subject", subject);
+        formData.append("_template", "table");
+        formData.append("_captcha", "false");
+        formData.append("_replyto", data.email);
+
+        if (attachedFile) {
+            formData.append("attachment", attachedFile);
+        }
+
+        const response = await fetch(`https://formsubmit.co/ajax/${HIRE_CONFIG.email}`, {
+            method: "POST",
+            headers: {
+                "Accept": "application/json"
+            },
+            body: formData
+        });
+
+        const rawText = await response.text();
+        let result = {};
+        try {
+            result = JSON.parse(rawText);
+        } catch (parseErr) {
+            throw new Error("Server returned an invalid response.");
+        }
+
+        if (response.ok && (result.success === "true" || result.success === true)) {
+            showHireStatus("✅ Inquiry & attachment sent directly to Biruk's Gmail!", "success");
+            document.getElementById('hireInquiryForm').reset();
+            clearProjectFile();
+        } else {
+            throw new Error(result.message || "Submission failed");
+        }
+    } catch (error) {
+        console.error("Email send fallback:", error);
+        showMailtoFallback("📩 Direct send unavailable right now — tap Open Email App below (your message is pre-filled & copied!).");
+    } finally {
+        emailBtn.disabled = false;
+        tgBtn.disabled = false;
+        emailBtn.innerHTML = originalBtnHtml;
+    }
 }
 // --- 10. MAGIC INTERACTIVE DOT-PARTICLE NAME (ONE LINE + MANY DOTS) ---
 function initHeroNameCanvas() {
