@@ -35,25 +35,73 @@
             <span class="logo-text">Welcome to Biruk.dev 👋</span>
         </a>
 
-        <ul class="nav-links">
-            <li><a href="#home" class="active" data-section="home" onclick="navigateTo('home'); return false;">Home</a></li>
-            <li><a href="#about" data-section="about" onclick="navigateTo('about'); return false;">About</a></li>
-            <li><a href="#skills" data-section="skills" onclick="navigateTo('skills'); return false;">Skills</a></li>
-            <li><a href="#projects" data-section="projects" onclick="navigateTo('projects'); return false;">Projects</a></li>
-            <li><a href="#contact" data-section="contact" onclick="navigateTo('contact'); return false;">Contact</a></li>
+        <ul class="nav-links" id="navLinks">
+            <li class="mobile-drawer-header">
+                <div class="drawer-brand">
+                    <img src="profile.png" alt="Biruk.dev" class="drawer-avatar">
+                    <span class="drawer-title">Biruk.dev</span>
+                </div>
+                <button type="button" class="drawer-close-btn" onclick="closeMobileMenu()" aria-label="Close Navigation Menu">&times;</button>
+            </li>
+            <li>
+                <a href="#home" class="active" data-section="home" onclick="navigateTo('home'); return false;">
+                    <span class="nav-icon-badge nav-badge-home"><i class="fas fa-home"></i></span>
+                    <span class="nav-link-label">Home</span>
+                </a>
+            </li>
+            <li>
+                <a href="#about" data-section="about" onclick="navigateTo('about'); return false;">
+                    <span class="nav-icon-badge nav-badge-about"><i class="fas fa-user-astronaut"></i></span>
+                    <span class="nav-link-label">About</span>
+                </a>
+            </li>
+            <li>
+                <a href="#skills" data-section="skills" onclick="navigateTo('skills'); return false;">
+                    <span class="nav-icon-badge nav-badge-skills"><i class="fas fa-code"></i></span>
+                    <span class="nav-link-label">Skills</span>
+                </a>
+            </li>
+            <li>
+                <a href="#projects" data-section="projects" onclick="navigateTo('projects'); return false;">
+                    <span class="nav-icon-badge nav-badge-projects"><i class="fas fa-rocket"></i></span>
+                    <span class="nav-link-label">Projects</span>
+                </a>
+            </li>
+            <li>
+                <a href="#contact" data-section="contact" onclick="navigateTo('contact'); return false;">
+                    <span class="nav-icon-badge nav-badge-contact"><i class="fas fa-paper-plane"></i></span>
+                    <span class="nav-link-label">Contact</span>
+                </a>
+            </li>
         </ul>
 
-        <!-- Header Action Icons (3D/Video Toggle, Theme Toggle & Mobile Menu) -->
+        <!-- Header Action Icons (Desktop: 3D + Theme; Mobile: Single Controls + Menu) -->
         <div class="nav-actions">
             <button type="button" class="mode-toggle" onclick="toggle3DMode()" title="Toggle 3D / Video Mode" aria-label="Toggle 3D / Video Mode">
                 <i class="fas fa-cube"></i>
             </button>
             <button type="button" id="themeToggleBtn" class="theme-toggle-btn" onclick="toggleTheme()" aria-label="Toggle Dark/Light Mode" title="Switch to Light Mode">☀️</button>
+            <button type="button" id="mobileControlsBtn" class="mobile-controls-btn" onclick="toggleMobileControls(event)" aria-label="Quick Controls" title="Quick Controls">
+                <i class="fas fa-sliders-h"></i>
+            </button>
             <button type="button" class="menu-btn" onclick="toggleMenu()" aria-label="Toggle Navigation Menu" title="Menu">
                 <i class="fas fa-bars"></i>
             </button>
         </div>
+
+        <!-- Mobile Floating Quick Controls Popover -->
+        <div class="mobile-controls-popover" id="mobileControlsPopover" role="menu">
+            <button type="button" class="mobile-control-row" onclick="toggle3DMode()">
+                <span class="mobile-control-icon"><i class="fas fa-cube" id="mobileModeIcon"></i></span>
+                <span class="mobile-control-text" id="mobileModeLabel">3D / Video Mode</span>
+            </button>
+            <button type="button" class="mobile-control-row" onclick="toggleTheme()">
+                <span class="mobile-control-icon" id="mobileThemeIcon">☀️</span>
+                <span class="mobile-control-text" id="mobileThemeLabel">Light Mode</span>
+            </button>
+        </div>
     </nav>
+    <div class="nav-drawer-backdrop" id="navDrawerBackdrop" onclick="closeMobileMenu()"></div>
 
     <!-- 1. HOME SECTION -->
     <section id="home">
@@ -421,6 +469,25 @@
         <div class="hire-field hire-field-full">
             <label for="hire_details">Project Details</label>
             <textarea id="hire_details" rows="4" placeholder="Tell me about your project..." required></textarea>
+        </div>
+
+        <div class="hire-field hire-field-full">
+            <label for="projectFile">Attach File (Optional &mdash; PDF, Image, Doc, up to 5MB)</label>
+            <div class="hire-file-dropzone" id="hireFileDropzone">
+                <input type="file" id="projectFile" name="attachment" accept=".pdf,.png,.jpg,.jpeg,.doc,.docx,.zip" class="hire-file-input" onchange="handleProjectFileChange(this)">
+                <label for="projectFile" class="hire-file-label">
+                    <i class="fas fa-cloud-upload-alt hire-file-icon"></i>
+                    <span class="hire-file-placeholder" id="projectFilePlaceholder">Choose a file or tap to attach (PDF, Image, Doc, ZIP)</span>
+                </label>
+                <div class="hire-file-selected" id="projectFileSelected" style="display: none;">
+                    <div class="hire-file-meta">
+                        <i class="fas fa-file-alt"></i>
+                        <span class="hire-file-name" id="projectFileName"></span>
+                        <span class="hire-file-size" id="projectFileSize"></span>
+                    </div>
+                    <button type="button" id="clearProjectFileBtn" class="hire-file-clear" onclick="clearProjectFile()" aria-label="Remove attached file" title="Remove file">&times;</button>
+                </div>
+            </div>
         </div>
 
         <!-- Inline Validation / Confirmation Banner -->
