@@ -217,7 +217,8 @@ const borderColors = [
 
 let imgIndex = 0;
 let shapeIndex = 0;
-let isFlipping = false;
+let rotationDeg = 0;
+let showingFront = true;
 const preloadedProfileCache = [];
 
 function preloadProfileImages() {
@@ -233,31 +234,13 @@ function preloadProfileImages() {
 
 document.addEventListener('DOMContentLoaded', preloadProfileImages);
 
-function waitForBoxTransform(imgBox, fallbackMs = 370) {
-    return new Promise((resolve) => {
-        let done = false;
-        const finish = () => {
-            if (done) return;
-            done = true;
-            imgBox.removeEventListener('transitionend', onEnd);
-            resolve();
-        };
-        const onEnd = (e) => {
-            if (e.target === imgBox && e.propertyName === 'transform') {
-                finish();
-            }
-        };
-        imgBox.addEventListener('transitionend', onEnd);
-        setTimeout(finish, fallbackMs);
-    });
-}
-
-async function changeProfileImage() {
-    if (document.hidden || isFlipping) return;
+function changeProfileImage() {
+    if (document.hidden) return;
 
     const imgBox = document.querySelector(".profile-img-box");
-    const imgElement = document.querySelector(".profile-img-box img");
-    if (!imgBox || !imgElement) return;
+    const coinFrontImg = document.getElementById("coinImgFront");
+    const coinBackImg = document.getElementById("coinImgBack");
+    if (!imgBox || !coinFrontImg || !coinBackImg) return;
 
     const nextShapeIndex = (shapeIndex + 1) % shapes.length;
     const nextImgIndex = (imgIndex + 1) % profileImages.length;
@@ -268,43 +251,18 @@ async function changeProfileImage() {
         return;
     }
 
-    isFlipping = true;
+    // Set the currently hidden face to the next preloaded photo before spinning
+    const hiddenImg = showingFront ? coinBackImg : coinFrontImg;
+    hiddenImg.src = cachedImg.src;
 
-    try {
-        // Phase 1: Pause levitation & rotate edge-on (90deg) while fading image to opacity 0
-        imgBox.classList.remove("levitate");
-        imgBox.classList.add("flip-edge-out", "flip-hidden");
+    imgIndex = nextImgIndex;
+    shapeIndex = nextShapeIndex;
+    rotationDeg += 180;
+    showingFront = !showingFront;
 
-        await waitForBoxTransform(imgBox, 370);
-
-        // Phase 2: Instantaneous swap at exact 90deg edge-on while invisible
-        imgIndex = nextImgIndex;
-        shapeIndex = nextShapeIndex;
-        imgElement.src = cachedImg.src;
-        imgBox.style.borderRadius = shapes[shapeIndex];
-        imgBox.style.setProperty('--dynamic-color', borderColors[shapeIndex]);
-
-        // Snap from +90deg to -90deg with transition disabled
-        imgBox.classList.add("flip-edge-in");
-        imgBox.classList.remove("flip-edge-out");
-        void imgBox.offsetWidth;
-
-        // Phase 3: Wait one animation frame, then reveal new image + shape + glow together
-        await new Promise((resolve) => {
-            requestAnimationFrame(() => {
-                requestAnimationFrame(() => {
-                    imgBox.classList.remove("flip-edge-in", "flip-hidden");
-                    resolve();
-                });
-            });
-        });
-
-        await waitForBoxTransform(imgBox, 370);
-    } finally {
-        imgBox.classList.remove("flip-edge-out", "flip-edge-in", "flip-hidden");
-        imgBox.classList.add("levitate");
-        isFlipping = false;
-    }
+    imgBox.style.borderRadius = shapes[shapeIndex];
+    imgBox.style.setProperty('--dynamic-color', borderColors[shapeIndex]);
+    imgBox.style.transform = `rotateY(${rotationDeg}deg)`;
 }
 
 
