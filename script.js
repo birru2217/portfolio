@@ -6,6 +6,31 @@
  * ==========================================================================
  */
 
+// --- 0. DARK / LIGHT THEME TOGGLE ---
+function applyTheme(theme) {
+    const root = document.documentElement;
+    root.setAttribute('data-theme', theme);
+    root.classList.toggle('dark', theme === 'dark');
+
+    const btn = document.getElementById('themeToggleBtn');
+    if (btn) {
+        btn.textContent = theme === 'dark' ? '☀️' : '🌙';
+        btn.title = theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode';
+    }
+}
+
+function toggleTheme() {
+    const current = document.documentElement.getAttribute('data-theme') || 'dark';
+    const next = current === 'dark' ? 'light' : 'dark';
+    localStorage.setItem('biruk_theme', next);
+    applyTheme(next);
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    const saved = localStorage.getItem('biruk_theme') || 'dark';
+    applyTheme(saved);
+});
+
 // --- 1. MOBILE MENU TOGGLE ---
 function toggleMenu() {
     const navLinks = document.querySelector('.nav-links');
@@ -22,10 +47,35 @@ document.querySelectorAll('.nav-links a').forEach(link => {
     });
 });
 
+// Active nav link state (click + scroll spy)
+function setActiveNavLink(sectionId) {
+    document.querySelectorAll('.nav-links a[data-section]').forEach(link => {
+        link.classList.toggle('active', link.getAttribute('data-section') === sectionId);
+    });
+}
+
+function updateActiveNavOnScroll() {
+    const sections = ['home', 'about', 'skills', 'projects', 'contact'];
+    const scrollPos = window.scrollY + 140;
+    let current = 'home';
+
+    for (const id of sections) {
+        const el = document.getElementById(id);
+        if (el && el.offsetTop <= scrollPos) {
+            current = id;
+        }
+    }
+    setActiveNavLink(current);
+}
+
+window.addEventListener('scroll', updateActiveNavOnScroll, { passive: true });
+document.addEventListener('DOMContentLoaded', updateActiveNavOnScroll);
+
 // Smooth scroll to section
 function navigateTo(sectionId) {
     const element = document.getElementById(sectionId);
     if (element) {
+        setActiveNavLink(sectionId);
         element.scrollIntoView({ behavior: 'smooth' });
     }
 }
@@ -258,6 +308,20 @@ const defaultProjects = [
         createdAt: "2026-06-12",
         isNew: true
     },
+    {
+        title: "🍽️ Riyad Fast Food",
+        tags: ["PHP 8.2+", "MariaDB 11.4", "Kotlin Android", "Tailwind & AlpineJS", "ML Kit OCR/QR", "PWA & FCM", "i18n (EN/OM/AM)"],
+        image: "https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=800&q=80",
+        description: "Enterprise campus food ordering & prepaid wallet ecosystem (PWA + Native Kotlin Android APK). Engineered with PHP 8.2 MVC & MariaDB (27 tables), featuring atomic Prepaid Wallet & Credit (Liqii) tracking, Google ML Kit CBE Receipt OCR/QR verification, Real-Time Kitchen Queue with 5-min lock-screen alarms, 1-to-1 Device Binding, Biometric Auth, and 3-language support (EN/OM/AM) with Ethiopian Calendar.",
+        link: "https://riyadfood.app",
+        apkDownload: "https://riyadfood.app/downloads/RiyadFastFood.apk",
+        telegramBot: "https://t.me/RiyadFoodBot",
+        btnText: "Visit Website",
+        icon: "fas fa-globe",
+        themeClass: null,
+        color: "#ff5e3a",
+        isNew: true
+    },
     { 
         title: "🏢 Infoplus Job Portal", 
         tags: ["PHP 8.x", "Tailwind CSS", "AlpineJS", "MySQL"], 
@@ -345,6 +409,7 @@ const defaultProjects = [
         link: "https://github.com/birru2217/online-shopping-system", 
         btnText: "View Project", 
         icon: "fab fa-github", 
+        image: "https://images.unsplash.com/photo-1557821552-17105176677c?auto=format&fit=crop&w=800&q=80",
         themeClass: null, 
         color: "#e74c3c", 
         createdAt: "2026-05-15" 
@@ -356,6 +421,7 @@ const defaultProjects = [
         link: "https://github.com/birru2217/agri-business-social-enterprise", 
         btnText: "View Project", 
         icon: "fab fa-github", 
+        image: "https://images.unsplash.com/photo-1625246333195-78d9c38ad449?auto=format&fit=crop&w=800&q=80",
         themeClass: null, 
         color: "#2ecc71", 
         createdAt: "2026-05-20" 
@@ -367,6 +433,7 @@ const defaultProjects = [
         link: "https://github.com/birru2217/online-bookstore-system", 
         btnText: "View Project", 
         icon: "fab fa-github", 
+        image: "https://images.unsplash.com/photo-1507842217343-583bb7270b66?auto=format&fit=crop&w=800&q=80",
         themeClass: null, 
         color: "#9b59b6", 
         createdAt: "2026-05-25" 
@@ -378,6 +445,7 @@ const defaultProjects = [
         link: "https://github.com/birru2217/bhu-student-clearance-system", 
         btnText: "View Project", 
         icon: "fab fa-github", 
+        image: "https://images.unsplash.com/photo-1434030216411-0b793f4b4173?auto=format&fit=crop&w=800&q=80",
         themeClass: null, 
         color: "#3498db", 
         createdAt: "2026-06-05" 
@@ -389,6 +457,7 @@ const defaultProjects = [
         link: "https://github.com/birru2217/student-marks-management", 
         btnText: "View Code", 
         icon: "fab fa-github", 
+        image: "https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=800&q=80",
         themeClass: null, 
         color: "#ffffff", 
         createdAt: "2026-06-15" 
@@ -481,6 +550,31 @@ function loadProjects() {
         foodOrderProject.video = "videos/foodorder.mp4";
         foodOrderProject.poster = "videos/foodorder-poster.jpg";
     }
+    // Always ensure Riyad Fast Food exists and stays synced
+    const riyadData = defaultProjects.find(p => p.title && p.title.includes("Riyad Fast Food"));
+    if (riyadData) {
+        let riyadProject = savedProjects.find(p => p.title && p.title.includes("Riyad Fast Food"));
+        if (!riyadProject) {
+            riyadProject = { ...riyadData };
+            savedProjects.splice(2, 0, riyadProject);
+        } else {
+            Object.assign(riyadProject, {
+                title: riyadData.title,
+                tags: riyadData.tags,
+                image: riyadData.image,
+                description: riyadData.description,
+                link: riyadData.link,
+                apkDownload: riyadData.apkDownload,
+                telegramBot: riyadData.telegramBot,
+                btnText: riyadData.btnText,
+                icon: riyadData.icon,
+                themeClass: riyadData.themeClass,
+                color: riyadData.color,
+                isNew: true
+            });
+        }
+    }
+
     // 🔒 INFOPLUS YEROO HUNDA KAARDII 2FFAA (INDEX 1) AKKA TA'U DIRQISIISUU
     const infoIndex = savedProjects.findIndex(p => p.title && p.title.includes("Infoplus"));
     if (infoIndex > -1 && infoIndex !== 1) {
@@ -488,19 +582,48 @@ function loadProjects() {
         savedProjects.splice(1, 0, targetInfoplus);
     }
 
-    // 🔒 TELEGRAM / AI FOOTBALL BOT YEROO HUNDA KAARDII 3FFAA (INDEX 2) AKKA TA'U DIRQISIISUU
+    // 🔒 RIYAD FAST FOOD YEROO HUNDA KAARDII 3FFAA (INDEX 2) AKKA TA'U DIRQISIISUU
+    const riyadIndex = savedProjects.findIndex(p => p.title && p.title.includes("Riyad Fast Food"));
+    if (riyadIndex > -1 && riyadIndex !== 2) {
+        const [targetRiyad] = savedProjects.splice(riyadIndex, 1);
+        savedProjects.splice(2, 0, targetRiyad);
+    }
+
+    // 🔒 TELEGRAM / AI FOOTBALL BOT KAARDII 4FFAA (INDEX 3) IRRATTI SIQSUU
     const botIndex = savedProjects.findIndex(p => 
         p.title && (p.title.includes("Predictor Bot") || p.title.includes("Telegram"))
     );
-    if (botIndex > -1 && botIndex !== 2) {
+    if (botIndex > -1 && botIndex !== 3) {
         const [targetBot] = savedProjects.splice(botIndex, 1);
-        savedProjects.splice(2, 0, targetBot);
+        savedProjects.splice(3, 0, targetBot);
+    }
+
+    // Always ensure BHU Student Clearance has the working banner image
+    const clearanceProject = savedProjects.find(p => p.title && p.title.includes("Student Clearance"));
+    if (clearanceProject) {
+        clearanceProject.image = "https://images.unsplash.com/photo-1434030216411-0b793f4b4173?auto=format&fit=crop&w=800&q=80";
     }
 
     // Save updated data to localStorage
     localStorage.setItem("biruk_projects", JSON.stringify(savedProjects));
     
     let htmlContent = "";
+
+    const defaultFallbackBanner = "https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=800&q=80";
+    const bannerMap = [
+        { match: "E-Commerce", image: "https://images.unsplash.com/photo-1557821552-17105176677c?auto=format&fit=crop&w=800&q=80" },
+        { match: "Agri-Business", image: "https://images.unsplash.com/photo-1625246333195-78d9c38ad449?auto=format&fit=crop&w=800&q=80" },
+        { match: "PageNest", image: "https://images.unsplash.com/photo-1507842217343-583bb7270b66?auto=format&fit=crop&w=800&q=80" },
+        { match: "Student Clearance", image: "https://images.unsplash.com/photo-1434030216411-0b793f4b4173?auto=format&fit=crop&w=800&q=80" },
+        { match: "Student Marks", image: "https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=800&q=80" }
+    ];
+
+    savedProjects.forEach(p => {
+        if (!p.video && !p.image && !p.cover && !p.poster) {
+            const matched = bannerMap.find(item => p.title && p.title.includes(item.match));
+            p.image = matched ? matched.image : defaultFallbackBanner;
+        }
+    });
 
     // LAKKOOFSA (#01, #02...) ITTI DABALUUN TOORU
     savedProjects.forEach((project, index) => {
@@ -513,7 +636,7 @@ function loadProjects() {
             });
         }
 
-        // Full-card background video ykn cover image yoo qabaate
+        // Full-card background video ykn banner/cover image yoo qabaate
         let videoHtml = "";
         if (project.video) {
             let posterAttr = project.poster ? `poster="${project.poster}"` : "";
@@ -533,11 +656,11 @@ function loadProjects() {
                     </video>
                 </div>
             `;
-        } else if (project.cover || project.poster) {
-            const coverSrc = project.cover || project.poster;
+        } else {
+            const imgSrc = project.image || project.cover || project.poster || defaultFallbackBanner;
             videoHtml = `
                 <div class="project-video-wrapper">
-                    <img class="project-preview-video" src="${coverSrc}" alt="${project.title} Cover">
+                    <img class="project-preview-img" src="${imgSrc}" alt="${project.title} Banner" loading="lazy" onerror="this.onerror=null;this.src='${defaultFallbackBanner}';">
                 </div>
             `;
         }
@@ -561,7 +684,7 @@ function loadProjects() {
         const defaultExpandedClass = window.innerWidth > 768 ? 'expanded' : '';
 
         htmlContent += `
-            <div class="project-card ${cardClass} ${(project.video || project.cover || project.poster) ? 'has-project-video' : ''} ${defaultExpandedClass} reveal" style="${cardStyle}">
+            <div class="project-card ${cardClass} has-project-video ${defaultExpandedClass} reveal" style="${cardStyle}">
                 ${newBadge}
                 ${videoHtml}
                 <div class="project-card-content">
@@ -587,6 +710,12 @@ function loadProjects() {
                             <i class="${project.icon || 'fas fa-external-link-alt'}"></i> 
                             <span>${project.btnText || 'View Project'}</span>
                         </a>
+
+                        ${project.apkDownload ? `
+                            <a href="${project.apkDownload}" class="btn-apk-code" download title="Download Android APK" aria-label="Download Android APK">
+                                <i class="fab fa-android"></i>
+                            </a>
+                        ` : ''}
 
                         ${(project.downloadLink || project.apkLink || project.githubLink) ? `
                             <a href="${project.githubLink ? project.githubLink : project.link}" class="btn-github-code" target="_blank" rel="noopener noreferrer" title="View Source Code on GitHub">
@@ -796,6 +925,7 @@ window.addEventListener('DOMContentLoaded', () => {
     setInterval(changeProfileImage, 4000);
 
    // 6. Initialize Magic Interactive Name
+    initHeroNameCanvas();
     initMagicName();
 
     // 7. Initialize Full-Portfolio Electric Cursor
@@ -828,8 +958,8 @@ window.addEventListener('resize', () => {
 });
 // --- 9. HIRE ME / PROJECT INQUIRY FORM (TELEGRAM & EMAIL) ---
 const HIRE_CONFIG = {
-    telegramUsername: "Brex2217", // Maqaa Telegram (@ malee)
-    email: "tadesebiruk515@gmail.com"
+    telegramUsername: "brex2217", // Maqaa Telegram (@ malee)
+    email: "tadessebiruk515@gmail.com"
 };
 
 function clearHireStatus() {
@@ -898,6 +1028,25 @@ function getValidatedHireData() {
     };
 }
 
+function openGmailComposeFallback(data) {
+    const subject = `New Portfolio Project Inquiry from ${data.name} (${data.projectType})`;
+    const body =
+        `Hello Biruk,\n\n` +
+        `Name: ${data.name}\n` +
+        `Email: ${data.email}\n` +
+        `Project Type: ${data.projectType}\n` +
+        `Budget: ${data.budget}\n\n` +
+        `Project Details:\n${data.details}`;
+
+    const gmailUrl =
+        `https://mail.google.com/mail/?view=cm&fs=1` +
+        `&to=${encodeURIComponent(HIRE_CONFIG.email)}` +
+        `&su=${encodeURIComponent(subject)}` +
+        `&body=${encodeURIComponent(body)}`;
+
+    window.open(gmailUrl, '_blank', 'noopener,noreferrer');
+}
+
 function sendViaTelegram() {
     const data = getValidatedHireData();
     if (!data) return;
@@ -918,15 +1067,15 @@ async function sendViaEmail() {
     const data = getValidatedHireData();
     if (!data) return;
 
-    // Yoo kallattiin file:// irraa baname akeekkachiisa ifaa agarsiisi
-    if (window.location.protocol === "file:") {
-        showHireStatus("⚠️ Open this page with VS Code Live Server (http://) or a live website—email sending does not work from file://.", "error");
-        return;
-    }
-
     const emailBtn = document.getElementById('btnSendEmail');
     const tgBtn = document.getElementById('btnSendTelegram');
     const originalBtnHtml = emailBtn.innerHTML;
+
+    if (window.location.protocol === "file:") {
+        openGmailComposeFallback(data);
+        showHireStatus("📩 Opening Gmail Compose so you can send your message directly!", "success");
+        return;
+    }
 
     emailBtn.disabled = true;
     tgBtn.disabled = true;
@@ -940,14 +1089,14 @@ async function sendViaEmail() {
                 "Accept": "application/json"
             },
             body: JSON.stringify({
-                _subject: `New Project Inquiry from ${data.name} (${data.projectType})`,
-                _replyto: data.email,
-                _captcha: "false",
                 name: data.name,
                 email: data.email,
-                project_type: data.projectType,
+                projectType: data.projectType,
                 budget: data.budget,
-                message: data.details
+                message: data.details,
+                _subject: "New Portfolio Project Inquiry from " + data.name,
+                _template: "table",
+                _captcha: "false"
             })
         });
 
@@ -960,16 +1109,15 @@ async function sendViaEmail() {
         }
 
         if (response.ok && (result.success === "true" || result.success === true)) {
-            showHireStatus("✅ Inquiry sent successfully! I will get back to you shortly.", "success");
+            showHireStatus("✅ Message sent successfully! I will reply shortly.", "success");
             document.getElementById('hireInquiryForm').reset();
-        } else if (result.message && result.message.toLowerCase().includes("activat")) {
-            showHireStatus(`📩 Activation needed! Open ${HIRE_CONFIG.email} (check Inbox & Spam) and click "Activate Form".`, "error");
         } else {
             throw new Error(result.message || "Submission failed");
         }
     } catch (error) {
-        console.error("Email send error:", error);
-        showHireStatus(`❌ ${error.message || "Could not send email right now. Please try Telegram or email directly."}`, "error");
+        console.error("Email send error, opening Gmail fallback:", error);
+        openGmailComposeFallback(data);
+        showHireStatus("📩 Direct server send unavailable — opened Gmail Compose with your message pre-filled!", "success");
     } finally {
         emailBtn.disabled = false;
         tgBtn.disabled = false;
@@ -977,6 +1125,214 @@ async function sendViaEmail() {
     }
 }
 // --- 10. MAGIC INTERACTIVE DOT-PARTICLE NAME (ONE LINE + MANY DOTS) ---
+function initHeroNameCanvas() {
+    const canvas = document.getElementById('heroNameCanvas');
+    const wrap = document.getElementById('heroNameWrap');
+    if (!canvas || !wrap) return;
+
+    const ctx = canvas.getContext('2d');
+    const TEXT = "Biruk Tadesse";
+
+    let width = 0;
+    let height = 0;
+    let lastWidth = 0;
+    let lastIsMobile = null;
+    let particles = [];
+    let animId = null;
+
+    const pointer = {
+        x: -9999,
+        y: -9999,
+        active: false
+    };
+
+    function buildHeroParticles() {
+        const isMobile = window.innerWidth <= 768;
+        const availableWidth = wrap.clientWidth || (isMobile ? window.innerWidth - 32 : 560);
+        const cssWidth = Math.max(Math.min(availableWidth, isMobile ? window.innerWidth - 24 : 600), 240);
+        const cssHeight = isMobile ? 74 : 94;
+
+        width = Math.floor(cssWidth);
+        height = cssHeight;
+        lastWidth = width;
+        lastIsMobile = isMobile;
+
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = width * dpr;
+        canvas.height = height * dpr;
+        canvas.style.width = width + 'px';
+        canvas.style.height = height + 'px';
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const offCanvas = document.createElement('canvas');
+        offCanvas.width = width;
+        offCanvas.height = height;
+        const offCtx = offCanvas.getContext('2d');
+
+        let fontSize = isMobile ? 52 : 74;
+        const maxTextWidth = width - (isMobile ? 12 : 8);
+        offCtx.font = `800 ${fontSize}px 'Poppins', sans-serif`;
+        const measured = offCtx.measureText(TEXT).width;
+        if (measured > maxTextWidth) {
+            fontSize = Math.floor(fontSize * (maxTextWidth / measured));
+        }
+
+        offCtx.font = `800 ${fontSize}px 'Poppins', sans-serif`;
+        offCtx.textAlign = isMobile ? 'center' : 'left';
+        offCtx.textBaseline = 'middle';
+        offCtx.fillStyle = '#ffffff';
+        offCtx.fillText(TEXT, isMobile ? width / 2 : 2, height / 2);
+
+        const imgData = offCtx.getImageData(0, 0, width, height).data;
+        const gap = width > 460 ? 4 : 3;
+        const baseDotRadius = gap * 0.39;
+
+        particles = [];
+        for (let y = 0; y < height; y += gap) {
+            for (let x = 0; x < width; x += gap) {
+                const idx = (y * width + x) * 4;
+                if (imgData[idx + 3] > 128) {
+                    const leftEmpty = x - gap >= 0 && imgData[(y * width + (x - gap)) * 4 + 3] <= 128;
+                    const rightEmpty = x + gap < width && imgData[(y * width + (x + gap)) * 4 + 3] <= 128;
+
+                    let role = 'gold';
+                    if (leftEmpty || rightEmpty || Math.random() < 0.22) {
+                        role = 'core';
+                    }
+
+                    particles.push({
+                        baseX: x,
+                        baseY: y,
+                        x: x + (Math.random() - 0.5) * 16,
+                        y: y + (Math.random() - 0.5) * 16,
+                        vx: 0,
+                        vy: 0,
+                        baseRadius: baseDotRadius,
+                        role: role,
+                        hoverIndex: Math.floor(Math.random() * 3),
+                        phase: Math.random() * Math.PI * 2
+                    });
+                }
+            }
+        }
+    }
+
+    function animateHeroDots(time) {
+        ctx.clearRect(0, 0, width, height);
+
+        const isVideoOrDark = document.documentElement.getAttribute('data-theme') !== 'light' || document.body.classList.contains('mode-3d');
+        const palette = isVideoOrDark
+            ? {
+                gold: '#FFD700',
+                core: '#FFFFFF',
+                hover: ['#00FFFF', '#00FF7F', '#FFD700']
+            }
+            : {
+                gold: '#B45309',
+                core: '#0F172A',
+                hover: ['#059669', '#0284C7', '#E11D48']
+            };
+
+        const radiusBoost = isVideoOrDark ? 1.15 : 1;
+        const pushRadius = width > 460 ? 80 : 58;
+        const t = time * 0.002;
+
+        for (let i = 0; i < particles.length; i++) {
+            const p = particles[i];
+            let boost = 0;
+
+            if (pointer.active) {
+                const dx = p.x - pointer.x;
+                const dy = p.y - pointer.y;
+                const dist = Math.hypot(dx, dy);
+
+                if (dist < pushRadius && dist > 0.01) {
+                    const force = (1 - dist / pushRadius);
+                    boost = force;
+                    const pushPower = force * 8.5;
+                    p.vx += (dx / dist) * pushPower;
+                    p.vy += (dy / dist) * pushPower;
+                }
+            }
+
+            const idleX = Math.sin(t + p.phase) * 0.45;
+            const idleY = Math.cos(t + p.phase) * 0.45;
+            p.vx += (p.baseX + idleX - p.x) * 0.12;
+            p.vy += (p.baseY + idleY - p.y) * 0.12;
+
+            p.vx *= 0.80;
+            p.vy *= 0.80;
+
+            p.x += p.vx;
+            p.y += p.vy;
+
+            const speed = Math.hypot(p.vx, p.vy);
+            const isMoving = boost > 0.05 || speed > 0.7;
+            const drawRadius = p.baseRadius * radiusBoost * (1 + Math.min(boost * 1.1 + speed * 0.055, 1.3));
+
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, drawRadius, 0, Math.PI * 2);
+            ctx.fillStyle = isMoving ? palette.hover[p.hoverIndex] : palette[p.role];
+            ctx.fill();
+        }
+
+        animId = requestAnimationFrame(animateHeroDots);
+    }
+
+    function updatePointer(clientX, clientY) {
+        const rect = canvas.getBoundingClientRect();
+        pointer.x = clientX - rect.left;
+        pointer.y = clientY - rect.top;
+        pointer.active = true;
+    }
+
+    canvas.addEventListener('mousemove', (e) => {
+        updatePointer(e.clientX, e.clientY);
+    });
+
+    canvas.addEventListener('mouseleave', () => {
+        pointer.active = false;
+    });
+
+    canvas.addEventListener('touchstart', (e) => {
+        if (e.touches && e.touches[0]) {
+            updatePointer(e.touches[0].clientX, e.touches[0].clientY);
+        }
+    }, { passive: true });
+
+    canvas.addEventListener('touchmove', (e) => {
+        if (e.touches && e.touches[0]) {
+            updatePointer(e.touches[0].clientX, e.touches[0].clientY);
+        }
+    }, { passive: true });
+
+    canvas.addEventListener('touchend', () => {
+        pointer.active = false;
+    });
+
+    canvas.addEventListener('touchcancel', () => {
+        pointer.active = false;
+    });
+
+    window.addEventListener('resize', () => {
+        const isMobile = window.innerWidth <= 768;
+        const currentWidth = wrap.clientWidth || (isMobile ? window.innerWidth - 32 : 560);
+        if (Math.abs(currentWidth - lastWidth) > 5 || isMobile !== lastIsMobile) {
+            buildHeroParticles();
+        }
+    });
+
+    if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(() => {
+            buildHeroParticles();
+            if (!animId) animId = requestAnimationFrame(animateHeroDots);
+        });
+    } else {
+        buildHeroParticles();
+        animId = requestAnimationFrame(animateHeroDots);
+    }
+}
+
 function initMagicName() {
     const canvas = document.getElementById('magicNameCanvas');
     const wrap = document.getElementById('magicSignatureWrap');
@@ -1049,13 +1405,13 @@ function initMagicName() {
                     const leftEmpty = x - gap >= 0 && imgData[(y * width + (x - gap)) * 4 + 3] <= 128;
                     const rightEmpty = x + gap < width && imgData[(y * width + (x + gap)) * 4 + 3] <= 128;
 
-                    let dotColor = '#FFFFFF';
+                    let role = 'core';
                     if (leftEmpty) {
-                        dotColor = '#00FFFF';
+                        role = 'left';
                     } else if (rightEmpty) {
-                        dotColor = '#FF0055';
+                        role = 'right';
                     } else if (Math.random() < 0.12) {
-                        dotColor = '#FFD700';
+                        role = 'accent';
                     }
 
                     particles.push({
@@ -1066,8 +1422,8 @@ function initMagicName() {
                         vx: 0,
                         vy: 0,
                         baseRadius: baseDotRadius,
-                        color: dotColor,
-                        hoverColor: ['#00FF7F', '#FFD700', '#00FFFF', '#FF0055'][Math.floor(Math.random() * 4)],
+                        role: role,
+                        hoverIndex: Math.floor(Math.random() * 4),
                         phase: Math.random() * Math.PI * 2
                     });
                 }
@@ -1077,6 +1433,23 @@ function initMagicName() {
 
     function animateDots(time) {
         ctx.clearRect(0, 0, width, height);
+
+        const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+        const palette = isLight
+            ? {
+                core: '#0F172A',
+                left: '#0284C7',
+                right: '#E11D48',
+                accent: '#D97706',
+                hover: ['#059669', '#D97706', '#0284C7', '#E11D48']
+            }
+            : {
+                core: '#FFFFFF',
+                left: '#00FFFF',
+                right: '#FF0055',
+                accent: '#FFD700',
+                hover: ['#00FF7F', '#FFD700', '#00FFFF', '#FF0055']
+            };
 
         const pushRadius = width > 768 ? 95 : 65;
         const t = time * 0.002;
@@ -1117,7 +1490,7 @@ function initMagicName() {
 
             ctx.beginPath();
             ctx.arc(p.x, p.y, drawRadius, 0, Math.PI * 2);
-            ctx.fillStyle = isMoving ? p.hoverColor : p.color;
+            ctx.fillStyle = isMoving ? palette.hover[p.hoverIndex] : palette[p.role];
             ctx.fill();
         }
 
@@ -1174,7 +1547,8 @@ function initElectricCursor() {
     if (!canvas) return;
 
     const ctx = canvas.getContext('2d');
-    const colors = ['#00FF7F', '#FFD700', '#00FFFF'];
+    const darkColors = ['#00FF7F', '#FFD700', '#00FFFF'];
+    const lightColors = ['#059669', '#D97706', '#0284C7'];
 
     let width = window.innerWidth;
     let height = window.innerHeight;
@@ -1225,7 +1599,7 @@ function initElectricCursor() {
                 vx: (Math.random() - 0.5) * 0.75,
                 vy: (Math.random() - 0.5) * 0.75,
                 radius: Math.random() * 1.8 + 1.2,
-                color: colors[i % colors.length]
+                colorIndex: i % 3
             });
         }
     }
@@ -1273,7 +1647,7 @@ function initElectricCursor() {
                 y1: y,
                 x2: x + Math.cos(angle) * length,
                 y2: y + Math.sin(angle) * length,
-                color: colors[i % colors.length],
+                colorIndex: i % 3,
                 life: 1
             });
         }
@@ -1281,6 +1655,9 @@ function initElectricCursor() {
 
     function animate() {
         ctx.clearRect(0, 0, width, height);
+
+        const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+        const activeColors = isLight ? lightColors : darkColors;
 
         const attractRadius = 220;
         const strikeRadius = 165;
@@ -1317,7 +1694,7 @@ function initElectricCursor() {
                     nearMouse = true;
                     activeArcs++;
                     const alpha = Math.min(0.85, (1 - dist / strikeRadius) * 1.1);
-                    drawLightningBolt(node.x, node.y, mouse.x, mouse.y, node.color, alpha, 7, 18);
+                    drawLightningBolt(node.x, node.y, mouse.x, mouse.y, activeColors[node.colorIndex], alpha, 7, 18);
                 }
             }
 
@@ -1325,8 +1702,8 @@ function initElectricCursor() {
             ctx.save();
             ctx.beginPath();
             ctx.arc(node.x, node.y, nearMouse ? node.radius * 1.7 : node.radius, 0, Math.PI * 2);
-            ctx.fillStyle = node.color;
-            ctx.globalAlpha = nearMouse ? 0.85 : 0.28;
+            ctx.fillStyle = activeColors[node.colorIndex];
+            ctx.globalAlpha = nearMouse ? 0.85 : (isLight ? 0.45 : 0.28);
             ctx.fill();
             ctx.restore();
         }
@@ -1336,15 +1713,15 @@ function initElectricCursor() {
             ctx.save();
             ctx.beginPath();
             ctx.arc(mouse.x, mouse.y, 4, 0, Math.PI * 2);
-            ctx.fillStyle = '#FFFFFF';
-            ctx.shadowColor = '#00FF7F';
+            ctx.fillStyle = isLight ? '#0F172A' : '#FFFFFF';
+            ctx.shadowColor = isLight ? '#059669' : '#00FF7F';
             ctx.shadowBlur = 16;
             ctx.globalAlpha = 0.85;
             ctx.fill();
 
             ctx.beginPath();
             ctx.arc(mouse.x, mouse.y, 13, 0, Math.PI * 2);
-            ctx.strokeStyle = '#00FFFF';
+            ctx.strokeStyle = isLight ? '#0284C7' : '#00FFFF';
             ctx.lineWidth = 1;
             ctx.globalAlpha = 0.35;
             ctx.stroke();
@@ -1354,7 +1731,7 @@ function initElectricCursor() {
         // Burst sparks yeroo click godhamu
         for (let i = bursts.length - 1; i >= 0; i--) {
             const b = bursts[i];
-            drawLightningBolt(b.x1, b.y1, b.x2, b.y2, b.color, b.life * 0.9, 5, 14);
+            drawLightningBolt(b.x1, b.y1, b.x2, b.y2, activeColors[b.colorIndex], b.life * 0.9, 5, 14);
             b.life -= 0.08;
             if (b.life <= 0) {
                 bursts.splice(i, 1);
