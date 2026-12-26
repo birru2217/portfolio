@@ -17,6 +17,15 @@ function applyTheme(theme) {
         btn.textContent = theme === 'dark' ? '☀️' : '🌙';
         btn.title = theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode';
     }
+
+    const mobileThemeIcon = document.getElementById('mobileThemeIcon');
+    const mobileThemeLabel = document.getElementById('mobileThemeLabel');
+    if (mobileThemeIcon) {
+        mobileThemeIcon.textContent = theme === 'dark' ? '☀️' : '🌙';
+    }
+    if (mobileThemeLabel) {
+        mobileThemeLabel.textContent = theme === 'dark' ? 'Light Mode' : 'Dark Mode';
+    }
 }
 
 function toggleTheme() {
@@ -31,19 +40,52 @@ document.addEventListener('DOMContentLoaded', () => {
     applyTheme(saved);
 });
 
-// --- 1. MOBILE MENU TOGGLE ---
-function toggleMenu() {
+// --- 1. MOBILE MENU DRAWER & QUICK CONTROLS TOGGLE ---
+function closeMobileMenu() {
     const navLinks = document.querySelector('.nav-links');
+    const backdrop = document.getElementById('navDrawerBackdrop');
+    if (navLinks) navLinks.classList.remove('show');
+    if (backdrop) backdrop.classList.remove('show');
+}
+
+function closeMobileControls() {
+    const popover = document.getElementById('mobileControlsPopover');
+    if (popover) popover.classList.remove('show');
+}
+
+function toggleMenu() {
+    closeMobileControls();
+    const navLinks = document.querySelector('.nav-links');
+    const backdrop = document.getElementById('navDrawerBackdrop');
     if (navLinks) {
-        navLinks.classList.toggle('show');
+        const isOpen = navLinks.classList.toggle('show');
+        if (backdrop) backdrop.classList.toggle('show', isOpen);
     }
 }
+
+function toggleMobileControls(event) {
+    if (event) event.stopPropagation();
+    closeMobileMenu();
+    const popover = document.getElementById('mobileControlsPopover');
+    if (popover) {
+        popover.classList.toggle('show');
+    }
+}
+
+document.addEventListener('click', (e) => {
+    const popover = document.getElementById('mobileControlsPopover');
+    const btn = document.getElementById('mobileControlsBtn');
+    if (popover && popover.classList.contains('show')) {
+        if (!popover.contains(e.target) && (!btn || !btn.contains(e.target))) {
+            popover.classList.remove('show');
+        }
+    }
+});
 
 // Menu-n ofumaan akka cufamu yeroo liinkiin tuqamu (Bilbilaaf)
 document.querySelectorAll('.nav-links a').forEach(link => {
     link.addEventListener('click', () => {
-        const navLinks = document.querySelector('.nav-links');
-        if (navLinks) navLinks.classList.remove('show');
+        closeMobileMenu();
     });
 });
 
@@ -205,6 +247,18 @@ function changeProfileImage() {
 let currentMode = 0; // 0: Off, 1: Video, 2: Snow
 let snowTimer = null;
 
+function syncMobileModeControl(iconClass, color, labelText) {
+    const mobileIcon = document.getElementById('mobileModeIcon');
+    const mobileLabel = document.getElementById('mobileModeLabel');
+    if (mobileIcon) {
+        mobileIcon.className = iconClass;
+        mobileIcon.style.color = color;
+    }
+    if (mobileLabel) {
+        mobileLabel.textContent = labelText;
+    }
+}
+
 function toggle3DMode() {
     const body = document.body;
     const video = document.getElementById('bgVideo');
@@ -234,6 +288,7 @@ function toggle3DMode() {
             toggleIcon.className = "fas fa-play-circle";
             toggleIcon.style.color = "#FFD700";
         }
+        syncMobileModeControl("fas fa-play-circle", "#FFD700", "Video Mode Active");
     } 
     else if (currentMode === 2) {
         // Mode 2: Snow Effect
@@ -242,6 +297,7 @@ function toggle3DMode() {
             toggleIcon.className = "fas fa-snowflake";
             toggleIcon.style.color = "#00FFFF";
         }
+        syncMobileModeControl("fas fa-snowflake", "#00FFFF", "Snow Mode Active");
         snowTimer = setInterval(createSnowflake, 200);
     } 
     else {
@@ -250,6 +306,7 @@ function toggle3DMode() {
             toggleIcon.className = "fas fa-cube";
             toggleIcon.style.color = "#FFD700";
         }
+        syncMobileModeControl("fas fa-cube", "#FFD700", "3D / Video Mode");
     }
 }
 
