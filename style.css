@@ -828,47 +828,51 @@ section {
 
 .home-img-container { 
     position: relative; 
-    perspective: 1000px; 
+    perspective: 1200px; 
 } 
 
 .profile-img-box {
     width: 420px; 
     height: 420px; 
-    overflow: hidden;
     --dynamic-color: #FFD700; 
-    border: 6px solid var(--dynamic-color);
-    box-shadow: 0 0 40px var(--dynamic-color), inset 0 0 30px var(--dynamic-color);
     position: relative; 
     z-index: 10;
     border-radius: 50%; 
     transform-style: preserve-3d;
     will-change: transform, border-radius;
-    transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1), border-radius 0.35s ease-in-out, border-color 0.35s ease-in-out, box-shadow 0.35s ease-in-out; 
+    transition: transform 0.85s cubic-bezier(0.45, 0.05, 0.55, 0.95), border-radius 0.85s ease; 
 }
 
+.coin-face {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    border-radius: inherit;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    border: 6px solid var(--dynamic-color);
+    box-shadow: 0 0 40px var(--dynamic-color), inset 0 0 30px var(--dynamic-color);
+    transition: border-color 0.85s ease, box-shadow 0.85s ease, border-radius 0.85s ease;
+}
+
+.coin-front {
+    transform: rotateY(0deg);
+}
+
+.coin-back {
+    transform: rotateY(180deg);
+}
+
+.coin-face img,
 .profile-img-box img { 
     width: 100%; 
     height: 100%; 
     object-fit: cover; 
     object-position: center top; 
-    backface-visibility: hidden;
-    -webkit-backface-visibility: hidden;
-    will-change: opacity;
-    transition: opacity 0.28s ease;
-}
-
-.profile-img-box.flip-edge-out {
-    transform: rotateY(90deg) scale(1.06);
-    box-shadow: 0 0 65px var(--dynamic-color), 0 0 24px rgba(255, 255, 255, 0.55);
-}
-
-.profile-img-box.flip-edge-in {
-    transform: rotateY(-90deg) scale(1.06);
-    transition: none !important;
-}
-
-.profile-img-box.flip-hidden img {
-    opacity: 0;
+    opacity: 1;
+    display: block;
 }
 
 .btn-group { 
