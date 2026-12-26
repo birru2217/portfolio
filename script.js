@@ -1028,101 +1028,105 @@ function getValidatedHireData() {
     };
 }
 
-function openGmailComposeFallback(data) {
-    const subject = `New Portfolio Project Inquiry from ${data.name} (${data.projectType})`;
-    const body =
-        `Hello Biruk,\n\n` +
-        `Name: ${data.name}\n` +
-        `Email: ${data.email}\n` +
-        `Project Type: ${data.projectType}\n` +
-        `Budget: ${data.budget}\n\n` +
-        `Project Details:\n${data.details}`;
+let lastHireMessage = "";
 
-    const gmailUrl =
-        `https://mail.google.com/mail/?view=cm&fs=1` +
-        `&to=${encodeURIComponent(HIRE_CONFIG.email)}` +
-        `&su=${encodeURIComponent(subject)}` +
-        `&body=${encodeURIComponent(body)}`;
+function copyHireMessage(text) {
+    lastHireMessage = text;
+    if (navigator.clipboard && window.isSecureContext) {
+        return navigator.clipboard.writeText(text).catch(() => {});
+    }
+    try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+    } catch (e) {
+        // Ignore clipboard fallback errors
+    }
+    return Promise.resolve();
+}
 
-    window.open(gmailUrl, '_blank', 'noopener,noreferrer');
+function copyLastHireMessage(btnEl) {
+    if (!lastHireMessage) return;
+    copyHireMessage(lastHireMessage);
+    if (btnEl) {
+        const prev = btnEl.textContent;
+        btnEl.textContent = "✅ Copied!";
+        setTimeout(() => {
+            btnEl.textContent = prev;
+        }, 1800);
+    }
+}
+
+function buildHireFormattedMessage(data) {
+    return (
+        `Hello Biruk! I would like to discuss a project with you.\n\n` +
+        `👤 Name: ${data.name}\n` +
+        `📧 Email: ${data.email}\n` +
+        `💼 Project Type: ${data.projectType}\n` +
+        `💰 Budget: ${data.budget}\n\n` +
+        `📝 Project Details:\n${data.details}`
+    );
+}
+
+function showHireSuccessWithActions(text, actionsHtml) {
+    const statusBox = document.getElementById('hireFormStatus');
+    if (!statusBox) return;
+
+    statusBox.innerHTML = `
+        <div class="hire-status-text">${text}</div>
+        <div class="hire-fallback-actions">${actionsHtml}</div>
+    `;
+    statusBox.className = 'hire-status-msg success';
 }
 
 function sendViaTelegram() {
     const data = getValidatedHireData();
     if (!data) return;
 
-    const message =
-        `Hello Biruk! I would like to discuss a project with you.\n\n` +
-        `👤 Name: ${data.name}\n` +
-        `📧 Email: ${data.email}\n` +
-        `💼 Project Type: ${data.projectType}\n` +
-        `💰 Budget: ${data.budget}\n\n` +
-        `📝 Project Details:\n${data.details}`;
+    const fullMessage = buildHireFormattedMessage(data);
+    copyHireMessage(fullMessage);
 
-    const tgUrl = `https://t.me/${HIRE_CONFIG.telegramUsername}?text=${encodeURIComponent(message)}`;
-    window.open(tgUrl, '_blank', 'noopener,noreferrer');
+    const tgAppUrl = `tg://resolve?domain=${HIRE_CONFIG.telegramUsername}&text=${encodeURIComponent(fullMessage)}`;
+    const tgWebUrl = `https://t.me/${HIRE_CONFIG.telegramUsername}?text=${encodeURIComponent(fullMessage)}`;
+
+    window.location.href = tgAppUrl;
+
+    showHireSuccessWithActions(
+        "✅ Opening Telegram with your message! It is also copied to your clipboard—just paste if needed.",
+        `<a href="${tgWebUrl}" target="_blank" rel="noopener noreferrer" class="hire-fallback-btn hire-fallback-primary">Open Telegram Web</a>` +
+        `<button type="button" class="hire-fallback-btn hire-fallback-secondary" onclick="copyLastHireMessage(this)">📋 Copy Message</button>`
+    );
 }
 
-async function sendViaEmail() {
+function sendViaEmail() {
     const data = getValidatedHireData();
     if (!data) return;
 
-    const emailBtn = document.getElementById('btnSendEmail');
-    const tgBtn = document.getElementById('btnSendTelegram');
-    const originalBtnHtml = emailBtn.innerHTML;
+    const subject = `New Project Inquiry: ${data.projectType} (${data.budget}) - ${data.name}`;
+    const body = buildHireFormattedMessage(data);
 
-    if (window.location.protocol === "file:") {
-        openGmailComposeFallback(data);
-        showHireStatus("📩 Opening Gmail Compose so you can send your message directly!", "success");
-        return;
-    }
+    copyHireMessage(body);
 
-    emailBtn.disabled = true;
-    tgBtn.disabled = true;
-    emailBtn.innerHTML = `<i class="fas fa-spinner fa-spin"></i> <span>Sending...</span>`;
+    const mailtoUrl = `mailto:${HIRE_CONFIG.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    const gmailWebUrl =
+        `https://mail.google.com/mail/?view=cm&fs=1` +
+        `&to=${encodeURIComponent(HIRE_CONFIG.email)}` +
+        `&su=${encodeURIComponent(subject)}` +
+        `&body=${encodeURIComponent(body)}`;
 
-    try {
-        const response = await fetch(`https://formsubmit.co/ajax/${HIRE_CONFIG.email}`, {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json",
-                "Accept": "application/json"
-            },
-            body: JSON.stringify({
-                name: data.name,
-                email: data.email,
-                projectType: data.projectType,
-                budget: data.budget,
-                message: data.details,
-                _subject: "New Portfolio Project Inquiry from " + data.name,
-                _template: "table",
-                _captcha: "false"
-            })
-        });
+    window.location.href = mailtoUrl;
 
-        const rawText = await response.text();
-        let result = {};
-        try {
-            result = JSON.parse(rawText);
-        } catch (parseErr) {
-            throw new Error("Server returned an invalid response.");
-        }
-
-        if (response.ok && (result.success === "true" || result.success === true)) {
-            showHireStatus("✅ Message sent successfully! I will reply shortly.", "success");
-            document.getElementById('hireInquiryForm').reset();
-        } else {
-            throw new Error(result.message || "Submission failed");
-        }
-    } catch (error) {
-        console.error("Email send error, opening Gmail fallback:", error);
-        openGmailComposeFallback(data);
-        showHireStatus("📩 Direct server send unavailable — opened Gmail Compose with your message pre-filled!", "success");
-    } finally {
-        emailBtn.disabled = false;
-        tgBtn.disabled = false;
-        emailBtn.innerHTML = originalBtnHtml;
-    }
+    showHireSuccessWithActions(
+        "✅ Opening your Email app with your message pre-filled — just press Send!",
+        `<a href="${gmailWebUrl}" target="_blank" rel="noopener noreferrer" class="hire-fallback-btn hire-fallback-primary">Open Gmail Web</a>` +
+        `<button type="button" class="hire-fallback-btn hire-fallback-secondary" onclick="copyLastHireMessage(this)">📋 Copy Message</button>`
+    );
 }
 // --- 10. MAGIC INTERACTIVE DOT-PARTICLE NAME (ONE LINE + MANY DOTS) ---
 function initHeroNameCanvas() {
