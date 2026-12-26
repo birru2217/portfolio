@@ -217,29 +217,94 @@ const borderColors = [
 
 let imgIndex = 0;
 let shapeIndex = 0;
+let isFlipping = false;
+const preloadedProfileCache = [];
 
-function changeProfileImage() {
+function preloadProfileImages() {
+    profileImages.forEach((src, idx) => {
+        const img = new Image();
+        img.src = src;
+        if (typeof img.decode === 'function') {
+            img.decode().catch(() => {});
+        }
+        preloadedProfileCache[idx] = img;
+    });
+}
+
+document.addEventListener('DOMContentLoaded', preloadProfileImages);
+
+function waitForBoxTransform(imgBox, fallbackMs = 370) {
+    return new Promise((resolve) => {
+        let done = false;
+        const finish = () => {
+            if (done) return;
+            done = true;
+            imgBox.removeEventListener('transitionend', onEnd);
+            resolve();
+        };
+        const onEnd = (e) => {
+            if (e.target === imgBox && e.propertyName === 'transform') {
+                finish();
+            }
+        };
+        imgBox.addEventListener('transitionend', onEnd);
+        setTimeout(finish, fallbackMs);
+    });
+}
+
+async function changeProfileImage() {
+    if (document.hidden || isFlipping) return;
+
     const imgBox = document.querySelector(".profile-img-box");
     const imgElement = document.querySelector(".profile-img-box img");
-
     if (!imgBox || !imgElement) return;
 
-    imgBox.classList.remove("levitate"); 
-    imgBox.classList.add("flip-active");
-    
-    shapeIndex = (shapeIndex + 1) % shapes.length;
-    imgIndex = (imgIndex + 1) % profileImages.length;
+    const nextShapeIndex = (shapeIndex + 1) % shapes.length;
+    const nextImgIndex = (imgIndex + 1) % profileImages.length;
+    const cachedImg = preloadedProfileCache[nextImgIndex];
 
-    setTimeout(() => {
-        imgElement.src = profileImages[imgIndex];
+    // Wait gracefully for next cycle if image is still downloading
+    if (!cachedImg || !cachedImg.complete || cachedImg.naturalWidth === 0) {
+        return;
+    }
+
+    isFlipping = true;
+
+    try {
+        // Phase 1: Pause levitation & rotate edge-on (90deg) while fading image to opacity 0
+        imgBox.classList.remove("levitate");
+        imgBox.classList.add("flip-edge-out", "flip-hidden");
+
+        await waitForBoxTransform(imgBox, 370);
+
+        // Phase 2: Instantaneous swap at exact 90deg edge-on while invisible
+        imgIndex = nextImgIndex;
+        shapeIndex = nextShapeIndex;
+        imgElement.src = cachedImg.src;
         imgBox.style.borderRadius = shapes[shapeIndex];
         imgBox.style.setProperty('--dynamic-color', borderColors[shapeIndex]);
-    }, 400); 
 
-    setTimeout(() => {
-        imgBox.classList.remove("flip-active");
-        imgBox.classList.add("levitate"); 
-    }, 800); 
+        // Snap from +90deg to -90deg with transition disabled
+        imgBox.classList.add("flip-edge-in");
+        imgBox.classList.remove("flip-edge-out");
+        void imgBox.offsetWidth;
+
+        // Phase 3: Wait one animation frame, then reveal new image + shape + glow together
+        await new Promise((resolve) => {
+            requestAnimationFrame(() => {
+                requestAnimationFrame(() => {
+                    imgBox.classList.remove("flip-edge-in", "flip-hidden");
+                    resolve();
+                });
+            });
+        });
+
+        await waitForBoxTransform(imgBox, 370);
+    } finally {
+        imgBox.classList.remove("flip-edge-out", "flip-edge-in", "flip-hidden");
+        imgBox.classList.add("levitate");
+        isFlipping = false;
+    }
 }
 
 
