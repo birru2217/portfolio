@@ -219,6 +219,7 @@ let imgIndex = 0;
 let shapeIndex = 0;
 let rotationDeg = 0;
 let showingFront = true;
+let isCoinSpinning = false;
 const preloadedProfileCache = [];
 
 function preloadProfileImages() {
@@ -235,7 +236,7 @@ function preloadProfileImages() {
 document.addEventListener('DOMContentLoaded', preloadProfileImages);
 
 function changeProfileImage() {
-    if (document.hidden) return;
+    if (document.hidden || isCoinSpinning) return;
 
     const imgBox = document.querySelector(".profile-img-box");
     const coinFrontImg = document.getElementById("coinImgFront");
@@ -251,6 +252,8 @@ function changeProfileImage() {
         return;
     }
 
+    isCoinSpinning = true;
+
     // Set the currently hidden face to the next preloaded photo before spinning
     const hiddenImg = showingFront ? coinBackImg : coinFrontImg;
     hiddenImg.src = cachedImg.src;
@@ -263,6 +266,10 @@ function changeProfileImage() {
     imgBox.style.borderRadius = shapes[shapeIndex];
     imgBox.style.setProperty('--dynamic-color', borderColors[shapeIndex]);
     imgBox.style.transform = `rotateY(${rotationDeg}deg)`;
+
+    setTimeout(() => {
+        isCoinSpinning = false;
+    }, 920);
 }
 
 
@@ -427,6 +434,20 @@ const defaultProjects = [
         icon: "fab fa-telegram", 
         themeClass: "color-card-4", 
         createdAt: "2026-11-04",
+        isNew: true
+    },
+    {
+        title: "⚡ MeetAI Copilot",
+        tags: ["Chrome MV3", "JavaScript", "Groq AI", "Live STT", "CSS3"],
+        poster: "videos/meet-copilot-poster.png",
+        description: "A real-time AI interview and meeting copilot Chrome Extension for Google Meet. Captures live captions with smart sentence completeness detection, blocks self-echoes, highlights answers word-by-word as you read, and adapts via zero-code in-app settings.",
+        link: "https://github.com/birru2217/meet-ai-copilot",
+        downloadLink: "https://github.com/birru2217/meet-ai-copilot/releases/download/v2.0.0/MeetAI-Copilot-v2.0.zip",
+        btnText: "Download Extension",
+        icon: "fas fa-download",
+        themeClass: null,
+        color: "#00FF7F",
+        createdAt: "2026-12-26",
         isNew: true
     },
     { 
@@ -655,6 +676,30 @@ function loadProjects() {
         }
     }
 
+    // Always ensure MeetAI Copilot exists and stays synced
+    const meetAiData = defaultProjects.find(p => p.title && p.title.includes("MeetAI Copilot"));
+    if (meetAiData) {
+        let meetAiProject = savedProjects.find(p => p.title && p.title.includes("MeetAI Copilot"));
+        if (!meetAiProject) {
+            meetAiProject = { ...meetAiData };
+            savedProjects.splice(5, 0, meetAiProject);
+        } else {
+            Object.assign(meetAiProject, {
+                title: meetAiData.title,
+                tags: meetAiData.tags,
+                poster: meetAiData.poster,
+                description: meetAiData.description,
+                link: meetAiData.link,
+                downloadLink: meetAiData.downloadLink,
+                btnText: meetAiData.btnText,
+                icon: meetAiData.icon,
+                themeClass: meetAiData.themeClass,
+                color: meetAiData.color,
+                isNew: true
+            });
+        }
+    }
+
     // 🔒 INFOPLUS YEROO HUNDA KAARDII 2FFAA (INDEX 1) AKKA TA'U DIRQISIISUU
     const infoIndex = savedProjects.findIndex(p => p.title && p.title.includes("Infoplus"));
     if (infoIndex > -1 && infoIndex !== 1) {
@@ -676,6 +721,13 @@ function loadProjects() {
     if (botIndex > -1 && botIndex !== 3) {
         const [targetBot] = savedProjects.splice(botIndex, 1);
         savedProjects.splice(3, 0, targetBot);
+    }
+
+    // 🔒 MEETAI COPILOT YEROO HUNDA KAARDII 6FFAA (INDEX 5) AKKA TA'U DIRQISIISUU
+    const meetAiIndex = savedProjects.findIndex(p => p.title && p.title.includes("MeetAI Copilot"));
+    if (meetAiIndex > -1 && meetAiIndex !== 5) {
+        const [targetMeetAi] = savedProjects.splice(meetAiIndex, 1);
+        savedProjects.splice(5, 0, targetMeetAi);
     }
 
     // Always ensure BHU Student Clearance has the working banner image
