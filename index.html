@@ -115,6 +115,24 @@
             <div class="video-overlay"></div> 
         </div>
 
+        <!-- Glowing Gold-to-Emerald Zigzag Seam -->
+        <svg class="hero-zigzag-seam" viewBox="0 0 1200 40" preserveAspectRatio="none" aria-hidden="true">
+            <defs>
+                <linearGradient id="heroZigzagGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#FFD700" />
+                    <stop offset="50%" stop-color="#00FF7F" />
+                    <stop offset="100%" stop-color="#FFD700" />
+                </linearGradient>
+            </defs>
+            <polyline
+                fill="none"
+                stroke="url(#heroZigzagGrad)"
+                stroke-width="2.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                points="0,38 60,2 120,38 180,2 240,38 300,2 360,38 420,2 480,38 540,2 600,38 660,2 720,38 780,2 840,38 900,2 960,38 1020,2 1080,38 1140,2 1200,38" />
+        </svg>
+
         <div class="home-content reveal">
             <div class="greeting">HELLO, WORLD!</div>
             <h1 class="name">
