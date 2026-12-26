@@ -20,6 +20,45 @@
 
 html { 
     scroll-behavior: smooth; 
+    scrollbar-width: thin;
+    scrollbar-color: #00FF7F #08080c;
+}
+
+html[data-theme="light"] {
+    scrollbar-color: #D97706 #f1f5f9;
+}
+
+/* Custom Sleek Luxury Scrollbar */
+::-webkit-scrollbar {
+    width: 9px;
+    height: 9px;
+}
+
+::-webkit-scrollbar-track {
+    background: #08080c;
+}
+
+html[data-theme="light"] ::-webkit-scrollbar-track {
+    background: #f1f5f9;
+}
+
+::-webkit-scrollbar-thumb {
+    background: linear-gradient(180deg, #FFD700 0%, #00FF7F 55%, #00FFFF 100%);
+    border-radius: 10px;
+    border: 2px solid #08080c;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: linear-gradient(180deg, #FFE84D 0%, #33FF99 55%, #4DFFFF 100%);
+}
+
+html[data-theme="light"] ::-webkit-scrollbar-thumb {
+    background: linear-gradient(180deg, #D97706 0%, #059669 55%, #0284C7 100%);
+    border: 2px solid #f1f5f9;
+}
+
+html[data-theme="light"] ::-webkit-scrollbar-thumb:hover {
+    background: linear-gradient(180deg, #B45309 0%, #047857 55%, #0369A1 100%);
 }
 
 body {
@@ -42,7 +81,11 @@ body {
     -moz-user-select: none;
     -ms-user-select: none;
     user-select: none;
-    cursor: default;
+    cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cg fill='none' stroke-linecap='round'%3E%3Cpath d='M16 4v8 M16 20v8 M4 16h8 M20 16h8' stroke='%2308080c' stroke-width='4'/%3E%3Cpath d='M16 4v8 M16 20v8 M4 16h8 M20 16h8' stroke='%23FFD700' stroke-width='2'/%3E%3C/g%3E%3Ccircle cx='16' cy='16' r='2.2' fill='%2300FF7F' stroke='%2308080c' stroke-width='1'/%3E%3C/svg%3E") 16 16, crosshair;
+}
+
+html[data-theme="light"] body {
+    cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cg fill='none' stroke-linecap='round'%3E%3Cpath d='M16 4v8 M16 20v8 M4 16h8 M20 16h8' stroke='%23ffffff' stroke-width='4'/%3E%3Cpath d='M16 4v8 M16 20v8 M4 16h8 M20 16h8' stroke='%230F172A' stroke-width='2'/%3E%3C/g%3E%3Ccircle cx='16' cy='16' r='2.2' fill='%23D97706' stroke='%23ffffff' stroke-width='1'/%3E%3C/svg%3E") 16 16, crosshair;
 }
 
 @media (min-width: 992px) {
@@ -509,10 +552,7 @@ html[data-theme="light"] body.mode-3d #home .hero-icon.github-btn {
     border-color: rgba(255, 255, 255, 0.5);
 }
 
-/* Interactive elements pointer cursor */
-a, button, .menu-btn, .mode-toggle, .spin-icon, .btn-modern, .btn-view, .btn-toggle-desc {
-    cursor: pointer;
-}
+/* Interactive '+' Target Reticle Cursor is defined at the end of stylesheet for cascade precedence */
 
 /* --- 2. NAVIGATION BAR (SLIM & MODERN) --- */
 nav {
@@ -3845,4 +3885,57 @@ body.mode-snow .snow-container {
         justify-content: center !important;
         margin-top: 20px;
     }
+}
+
+/* Custom Interactive '+' Target Reticle Cursor */
+a,
+button,
+select,
+.btn-modern,
+.btn-view,
+.hero-icon,
+.spin-icon,
+.mode-toggle,
+.menu-btn,
+.theme-toggle-btn,
+.back-to-top-btn,
+.btn-github-code,
+.btn-apk-code,
+.btn-toggle-desc,
+.hire-file-label,
+.hire-file-clear {
+    cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='10' fill='none' stroke='%2300FF7F' stroke-width='1.5' stroke-dasharray='4 3'/%3E%3Cg fill='none' stroke-linecap='round'%3E%3Cpath d='M16 3v7 M16 22v7 M3 16h7 M22 16h7' stroke='%2308080c' stroke-width='3.5'/%3E%3Cpath d='M16 3v7 M16 22v7 M3 16h7 M22 16h7' stroke='%23FFD700' stroke-width='2'/%3E%3C/g%3E%3Ccircle cx='16' cy='16' r='2.5' fill='%2300FF7F'/%3E%3C/svg%3E") 16 16, pointer;
+}
+
+html[data-theme="light"] a,
+html[data-theme="light"] button,
+html[data-theme="light"] select,
+html[data-theme="light"] .btn-modern,
+html[data-theme="light"] .btn-view,
+html[data-theme="light"] .hero-icon,
+html[data-theme="light"] .spin-icon,
+html[data-theme="light"] .mode-toggle,
+html[data-theme="light"] .menu-btn,
+html[data-theme="light"] .theme-toggle-btn,
+html[data-theme="light"] .back-to-top-btn,
+html[data-theme="light"] .btn-github-code,
+html[data-theme="light"] .btn-apk-code,
+html[data-theme="light"] .btn-toggle-desc,
+html[data-theme="light"] .hire-file-label,
+html[data-theme="light"] .hire-file-clear {
+    cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='10' fill='none' stroke='%23D97706' stroke-width='1.5' stroke-dasharray='4 3'/%3E%3Cg fill='none' stroke-linecap='round'%3E%3Cpath d='M16 3v7 M16 22v7 M3 16h7 M22 16h7' stroke='%23ffffff' stroke-width='3.5'/%3E%3Cpath d='M16 3v7 M16 22v7 M3 16h7 M22 16h7' stroke='%230F172A' stroke-width='2'/%3E%3C/g%3E%3Ccircle cx='16' cy='16' r='2.5' fill='%23059669'/%3E%3C/svg%3E") 16 16, pointer;
+}
+
+button:disabled,
+.hire-btn:disabled {
+    cursor: not-allowed !important;
+}
+
+input[type="text"],
+input[type="email"],
+input[type="password"],
+input[type="search"],
+input[type="url"],
+textarea {
+    cursor: text !important;
 }
