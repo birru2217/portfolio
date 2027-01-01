@@ -1715,6 +1715,109 @@ html[data-theme="light"] body.mode-3d .video-container {
     z-index: 10;
 }
 
+/* 3D Animated Profit / Earned Floating Badge (Client Projects) */
+.project-card.has-profit-badge .project-card-content {
+    padding-top: 44px;
+}
+
+.profit-badge-3d {
+    position: absolute;
+    top: 10px;
+    right: 60px;
+    z-index: 11;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 11px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #ffd700 0%, #f59e0b 32%, #10b981 74%, #059669 100%);
+    border: 1px solid rgba(255, 236, 153, 0.85);
+    color: #06140d;
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.3px;
+    line-height: 1.2;
+    white-space: nowrap;
+    pointer-events: none;
+    user-select: none;
+    transform-style: preserve-3d;
+    text-shadow: 0 1px 0 rgba(255, 255, 255, 0.35);
+    box-shadow:
+        0 3px 0 #047857,
+        0 8px 18px rgba(0, 0, 0, 0.45),
+        0 0 16px rgba(245, 158, 11, 0.38);
+    animation: profitFloatLoop 5.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+    animation-delay: var(--profit-delay, 0s);
+    will-change: transform, opacity;
+}
+
+.profit-badge-3d::before {
+    content: "";
+    position: absolute;
+    inset: 1px 2px auto 2px;
+    height: 48%;
+    border-radius: 999px;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.58) 0%, rgba(255, 255, 255, 0) 100%);
+    pointer-events: none;
+}
+
+.profit-badge-3d .profit-coin {
+    font-size: 0.8rem;
+    filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.25));
+}
+
+html[data-theme="light"] .profit-badge-3d {
+    box-shadow:
+        0 3px 0 #047857,
+        0 8px 16px rgba(15, 23, 42, 0.22),
+        0 0 14px rgba(245, 158, 11, 0.32);
+}
+
+@keyframes profitFloatLoop {
+    0% {
+        opacity: 0;
+        transform: perspective(600px) translateY(8px) scale(0.88) rotateX(12deg) rotateY(-8deg) rotateZ(-4deg);
+    }
+    12% {
+        opacity: 1;
+        transform: perspective(600px) translateY(0) scale(1) rotateX(10deg) rotateY(-6deg) rotateZ(-3deg);
+    }
+    38% {
+        opacity: 1;
+        transform: perspective(600px) translateY(-2px) scale(1.02) rotateX(8deg) rotateY(-4deg) rotateZ(-2.2deg);
+    }
+    64% {
+        opacity: 1;
+        transform: perspective(600px) translateY(0) scale(1) rotateX(10deg) rotateY(-6deg) rotateZ(-3deg);
+    }
+    80% {
+        opacity: 0;
+        transform: perspective(600px) translateY(-6px) scale(0.92) rotateX(12deg) rotateY(-8deg) rotateZ(-4deg);
+    }
+    100% {
+        opacity: 0;
+        transform: perspective(600px) translateY(8px) scale(0.88) rotateX(12deg) rotateY(-8deg) rotateZ(-4deg);
+    }
+}
+
+@media (max-width: 768px) {
+    .project-card.has-profit-badge .project-card-content {
+        padding-top: 42px;
+    }
+
+    .profit-badge-3d {
+        top: 9px;
+        right: 54px;
+        padding: 3px 9px;
+        font-size: 0.67rem;
+        gap: 4px;
+    }
+
+    .profit-badge-3d .profit-coin {
+        font-size: 0.74rem;
+    }
+}
+
 /* Add New Project Card (Developer Feature) */
 .add-new-card {
     border: 2px dashed var(--gray);

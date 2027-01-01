@@ -407,6 +407,7 @@ const defaultProjects = [
         icon: "fas fa-globe",
         themeClass: null,
         color: "#ff5e3a",
+        profit: "+15,000 ETB Earned",
         isNew: true
     },
     {
@@ -419,6 +420,7 @@ const defaultProjects = [
         icon: "fas fa-globe",
         themeClass: null,
         color: "#d4a373",
+        profit: "+2,000 ETB Earned",
         createdAt: "2026-12-31",
         isNew: true
     },
@@ -433,6 +435,7 @@ const defaultProjects = [
         icon: "fas fa-external-link-alt", 
         themeClass: null, 
         color: "#FFD700", 
+        profit: "+25,000 ETB Earned",
         createdAt: "2026-10-23",
         isNew: true
     },
@@ -615,6 +618,7 @@ function loadProjects() {
     if (infoplusProject) {
         infoplusProject.video = "videos/infoplus.mp4";
         infoplusProject.poster = "videos/infoplus-poster.jpg";
+        infoplusProject.profit = "+25,000 ETB Earned";
     }
 
     // Always ensure Football Predictor Bot is current with video preview
@@ -684,6 +688,7 @@ function loadProjects() {
                 icon: riyadData.icon,
                 themeClass: riyadData.themeClass,
                 color: riyadData.color,
+                profit: riyadData.profit,
                 isNew: true
             });
         }
@@ -707,6 +712,7 @@ function loadProjects() {
                 icon: garbaData.icon,
                 themeClass: garbaData.themeClass,
                 color: garbaData.color,
+                profit: garbaData.profit,
                 isNew: true
             });
         }
@@ -843,6 +849,15 @@ function loadProjects() {
         // Badge "NEW"
         let newBadge = project.isNew ? `<div class="badge-new">NEW</div>` : "";
 
+        // 3D Animated Profit / Earned Badge (real client projects only)
+        let profitBadge = project.profit ? `
+            <div class="profit-badge-3d" style="--profit-delay: ${((index % 3) * 0.9).toFixed(1)}s;" aria-label="${project.profit}">
+                <span class="profit-coin" aria-hidden="true">💰</span>
+                <span class="profit-text">${project.profit}</span>
+            </div>
+        ` : "";
+        const profitCardClass = project.profit ? "has-profit-badge" : "";
+
         // Card Colors & Themes
         let cardStyle = "";
         let titleStyle = "";
@@ -859,8 +874,9 @@ function loadProjects() {
         const defaultExpandedClass = window.innerWidth > 768 ? 'expanded' : '';
 
         htmlContent += `
-            <div class="project-card ${cardClass} has-project-video ${defaultExpandedClass} reveal" style="${cardStyle}">
+            <div class="project-card ${cardClass} has-project-video ${profitCardClass} ${defaultExpandedClass} reveal" style="${cardStyle}">
                 ${newBadge}
+                ${profitBadge}
                 ${videoHtml}
                 <div class="project-card-content">
                     <!-- SARARA TOKKORRA WALBIRA: #01 TITLE WALIIN -->
