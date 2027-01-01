@@ -4393,3 +4393,18 @@ input[type="url"],
 textarea {
     cursor: text !important;
 }
+/* Mobile Fix: Yeroo video mode-3d hin taphatne duubni gurraacha akka ta'u */
+body.mode-3d #home {
+    position: relative;
+    isolation: isolate;
+    background-color: #08080c !important;
+}
+
+body.mode-3d .video-container {
+    background-color: #08080c !important;
+    opacity: 1 !important;
+}
+
+body.mode-3d .video-overlay {
+    background: rgba(8, 8, 12, 0.72) !important;
+}
