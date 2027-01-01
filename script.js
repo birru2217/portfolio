@@ -365,7 +365,7 @@ function createSnowflake() {
 
 
 // ========================================================
-// 🚀 DYNAMIC PROJECTS CATALOG (ALL 12 PROJECTS)
+// 🚀 DYNAMIC PROJECTS CATALOG (ALL 16 PROJECTS)
 // ========================================================
 const defaultProjects = [
    {
@@ -407,6 +407,19 @@ const defaultProjects = [
         icon: "fas fa-globe",
         themeClass: null,
         color: "#ff5e3a",
+        isNew: true
+    },
+    {
+        title: "☕ Garba Ano Cafe",
+        tags: ["Cloudflare Workers", "Mobile-First PWA", "Tailwind & Motion", "ML Kit OCR/QR", "FCM Push & Badges", "Biometric / OTP", "i18n (EN/OM/AM)"],
+        image: "videos/garba-cafe.webp",
+        description: "A luxury mobile-first QR Digital Menu, Table Ordering & Management ecosystem for Gerba Ano Coffee (Ade Building, Bule Hora) deployed on Cloudflare Workers. Features real-time order tracking, ETB/USD currency & 3-language switching (EN/OM/AM), Email OTP recovery, Fingerprint/Passkey admin security, closed-app FCM push with unread icon badges, and automated bank receipt OCR/QR verification.",
+        link: "https://garba-cafe.bulehora.workers.dev/",
+        btnText: "Visit Website",
+        icon: "fas fa-globe",
+        themeClass: null,
+        color: "#d4a373",
+        createdAt: "2026-12-31",
         isNew: true
     },
     { 
@@ -676,13 +689,36 @@ function loadProjects() {
         }
     }
 
+    // Always ensure Garba Ano Cafe exists and stays synced
+    const garbaData = defaultProjects.find(p => p.title && p.title.includes("Garba Ano Cafe"));
+    if (garbaData) {
+        let garbaProject = savedProjects.find(p => p.title && p.title.includes("Garba Ano Cafe"));
+        if (!garbaProject) {
+            garbaProject = { ...garbaData };
+            savedProjects.splice(3, 0, garbaProject);
+        } else {
+            Object.assign(garbaProject, {
+                title: garbaData.title,
+                tags: garbaData.tags,
+                image: garbaData.image,
+                description: garbaData.description,
+                link: garbaData.link,
+                btnText: garbaData.btnText,
+                icon: garbaData.icon,
+                themeClass: garbaData.themeClass,
+                color: garbaData.color,
+                isNew: true
+            });
+        }
+    }
+
     // Always ensure MeetAI Copilot exists and stays synced
     const meetAiData = defaultProjects.find(p => p.title && p.title.includes("MeetAI Copilot"));
     if (meetAiData) {
         let meetAiProject = savedProjects.find(p => p.title && p.title.includes("MeetAI Copilot"));
         if (!meetAiProject) {
             meetAiProject = { ...meetAiData };
-            savedProjects.splice(5, 0, meetAiProject);
+            savedProjects.splice(6, 0, meetAiProject);
         } else {
             Object.assign(meetAiProject, {
                 title: meetAiData.title,
@@ -714,20 +750,27 @@ function loadProjects() {
         savedProjects.splice(2, 0, targetRiyad);
     }
 
-    // 🔒 TELEGRAM / AI FOOTBALL BOT KAARDII 4FFAA (INDEX 3) IRRATTI SIQSUU
+    // 🔒 GARBA ANO CAFE YEROO HUNDA KAARDII 4FFAA (INDEX 3) AKKA TA'U DIRQISIISUU
+    const garbaIndex = savedProjects.findIndex(p => p.title && p.title.includes("Garba Ano Cafe"));
+    if (garbaIndex > -1 && garbaIndex !== 3) {
+        const [targetGarba] = savedProjects.splice(garbaIndex, 1);
+        savedProjects.splice(3, 0, targetGarba);
+    }
+
+    // 🔒 TELEGRAM / AI FOOTBALL BOT KAARDII 5FFAA (INDEX 4) IRRATTI SIQSUU
     const botIndex = savedProjects.findIndex(p => 
         p.title && (p.title.includes("Predictor Bot") || p.title.includes("Telegram"))
     );
-    if (botIndex > -1 && botIndex !== 3) {
+    if (botIndex > -1 && botIndex !== 4) {
         const [targetBot] = savedProjects.splice(botIndex, 1);
-        savedProjects.splice(3, 0, targetBot);
+        savedProjects.splice(4, 0, targetBot);
     }
 
-    // 🔒 MEETAI COPILOT YEROO HUNDA KAARDII 6FFAA (INDEX 5) AKKA TA'U DIRQISIISUU
+    // 🔒 MEETAI COPILOT YEROO HUNDA KAARDII 7FFAA (INDEX 6) AKKA TA'U DIRQISIISUU
     const meetAiIndex = savedProjects.findIndex(p => p.title && p.title.includes("MeetAI Copilot"));
-    if (meetAiIndex > -1 && meetAiIndex !== 5) {
+    if (meetAiIndex > -1 && meetAiIndex !== 6) {
         const [targetMeetAi] = savedProjects.splice(meetAiIndex, 1);
-        savedProjects.splice(5, 0, targetMeetAi);
+        savedProjects.splice(6, 0, targetMeetAi);
     }
 
     // Always ensure BHU Student Clearance has the working banner image
@@ -792,7 +835,7 @@ function loadProjects() {
             const imgSrc = project.image || project.cover || project.poster || defaultFallbackBanner;
             videoHtml = `
                 <div class="project-video-wrapper">
-                    <img class="project-preview-img" src="${imgSrc}" alt="${project.title} Banner" loading="lazy" onerror="this.onerror=null;this.src='${defaultFallbackBanner}';">
+                    <img class="project-preview-img" src="${imgSrc}" alt="${project.title} Banner" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='${defaultFallbackBanner}';">
                 </div>
             `;
         }
