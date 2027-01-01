@@ -36,7 +36,7 @@ function toggleTheme() {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
-    const saved = localStorage.getItem('biruk_theme') || 'dark';
+    const saved = localStorage.getItem('biruk_theme') === 'light' ? 'light' : 'dark';
     applyTheme(saved);
 });
 
